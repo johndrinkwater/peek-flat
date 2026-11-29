@@ -18,7 +18,7 @@ for o in coal_block.json diamond_block.json emerald_block.json gold_block.json i
 REFERENCE="${o%.*}"
 MATERIAL=$REFERENCE
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $o > $DESTIN$o
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$o
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$o
 printf '%s ' "${o}"
 done
 
@@ -34,7 +34,7 @@ if [ "${REFERENCE:0:6}" == "nether" ]; then
 	BASE="netherrack"
 fi
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $o > $DESTIN$o
-jq -n "{ \"parent\": \"peek-flat:block_item_overlay\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$o
+jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$o
 printf '%s ' "${o}"
 done
 
@@ -52,7 +52,7 @@ if [ "$MATERIAL" == "snow_block" ]; then
 	MATERIAL="snow"
 fi
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\"_0\"; \"\") | {\"model\": . } " $b > $DESTIN$b
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$b
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$b
 printf '%s ' "${b}"
 done
 
@@ -95,7 +95,7 @@ if [ "$BASE" == "purpur_pillar" ]; then
 	BASE="purpur"
 fi
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\"_0\"; \"\") | {\"model\": . } " $b > $DESTIN$b
-jq -n "{ \"parent\": \"peek-flat:block_item_overlay\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$b
+jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$b
 printf '%s ' "${b}"
 done
 
@@ -107,7 +107,7 @@ REFERENCE="${b%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_block//' )
 BASE="dirt"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $b > $DESTIN$b
-jq -n "{ \"parent\": \"peek-flat:block_item_overlay_tinted\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$b
+jq -n "{ \"parent\": \"peek-flat:template_overlay_tinted\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$b
 printf '%s ' "${b}"
 done
 
@@ -120,7 +120,7 @@ for w in waxed_copper_block.json waxed_{exposed_,oxidized_,weathered_}copper.jso
 REFERENCE="${w%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $w > $DESTIN$w
-jq -n "{ \"parent\": \"peek-flat:block_item_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/waxed_copper_overlay\" } }" > $DESTON$w
+jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/waxed_copper_overlay\" } }" > $DESTON$w
 printf '%s ' "${w}"
 done
 
@@ -129,7 +129,7 @@ for w in waxed_{,exposed_,oxidized_,weathered_}copper_chest.json ; do
 REFERENCE="${w%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true: { \"type\": \"minecraft:model\", \"model\": \"peek-flat:${REFERENCE}\" }, on_false: .model } | {\"model\": . } " $w > $DESTIN$w
-jq -n "{ \"parent\": \"peek-flat:block_item_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/waxed_copper_overlay\" } }" > $DESTON$w
+jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/waxed_copper_overlay\" } }" > $DESTON$w
 printf '%s ' "${w}"
 done
 
@@ -150,7 +150,7 @@ if [ "$MATERIAL" == "cracked_stone_bricks" ]; then
 	MATERIAL="stone_bricks"
 fi
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":infested_\")| {\"model\": . } " $i > $DESTIN$i
-jq -n "{ \"parent\": \"peek-flat:block_item_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$i
+jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$i
 printf '%s ' "${i}"
 done
 
@@ -163,7 +163,7 @@ for w in {acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruc
 REFERENCE="${w%.*}"
 MATERIAL=$REFERENCE
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $w > $DESTIN$w
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$w
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$w
 printf '%s ' "${w}"
 done
 
@@ -175,7 +175,7 @@ for l in {acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruc
 REFERENCE="${l%.*}"
 MATERIAL=$REFERENCE
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $l > $DESTIN$l
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$l
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$l
 printf '%s ' "${l}"
 done
 
@@ -187,7 +187,7 @@ for l in {acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,spruce}_leav
 REFERENCE="${l%.*}"
 MATERIAL=$REFERENCE
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model , on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $l > $DESTIN$l
-jq -n "{ \"parent\": \"peek-flat:block_item_tinted\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$l
+jq -n "{ \"parent\": \"peek-flat:template_tinted\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$l
 printf '%s ' "${l}"
 done
 
@@ -199,7 +199,7 @@ for p in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_o
 REFERENCE="${p%.*}"
 MATERIAL=$REFERENCE
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $p > $DESTIN$p
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$p
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$p
 printf '%s ' "${p}"
 done
 
@@ -460,7 +460,7 @@ printf '\n\nBuilding concrete:\n'
 for c in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_concrete.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_concrete_powder.json ; do
 REFERENCE="${c%.*}"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $c > $DESTIN$c
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$c
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$c
 printf '%s ' "${c}"
 done
 
@@ -472,7 +472,7 @@ printf '\n\nBuilding terracotta:\n'
 for t in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_terracotta.json terracotta.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_glazed_terracotta.json ; do
 REFERENCE="${t%.*}"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $t > $DESTIN$t
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$t
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$t
 printf '%s ' "${t}"
 done
 
@@ -484,7 +484,7 @@ printf '\n\nBuilding wool:\n'
 for t in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_wool.json ; do
 REFERENCE="${t%.*}"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $t > $DESTIN$t
-jq -n "{ \"parent\": \"peek-flat:block_item\", \"textures\": { \"base\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$t
+jq -n "{ \"parent\": \"peek-flat:template\", \"textures\": { \"base\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$t
 printf '%s ' "${t}"
 done
 
@@ -512,7 +512,7 @@ done
 
 # GLASS
 # --------
-# trying generated to see if it gets around block_item transparency issues
+# trying generated to see if it gets around template transparency issues
 
 printf '\n\nBuilding glass:\n'
 for s in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_stained_glass.json glass.json tinted_glass.json ; do

@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_tinted",
+  "parent": "peek-flat:template_tinted",
   "textures": {
     "base": "peek-flat:item/dark_oak_leaves"
   }

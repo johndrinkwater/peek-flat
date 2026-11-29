@@ -1,6 +1,6 @@
 {
 	"format_version": "1.21.6",
-	"parent": "peek-flat:block_item",
+	"parent": "peek-flat:template",
 	"textures": {
 		"base": "peek-flat:item/copper_door",
 		"overlay": "peek-flat:item/waxed_copper_overlay"

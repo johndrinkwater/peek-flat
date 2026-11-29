@@ -1,5 +1,5 @@
 {
-	"parent": "peek-flat:block_item",
+	"parent": "peek-flat:template",
 	"elements": [
 		{
 			"from": [1, 4, 7.5],

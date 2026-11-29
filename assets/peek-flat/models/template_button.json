@@ -1,6 +1,6 @@
 {
 	"format_version": "1.21.6",
-	"parent": "peek-flat:block_item",
+	"parent": "peek-flat:template",
 	"elements": [
 		{
 			"from": [7, 1, 7.5],

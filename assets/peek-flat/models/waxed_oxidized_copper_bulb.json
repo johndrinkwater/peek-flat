@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_overlay",
+  "parent": "peek-flat:template_overlay",
   "textures": {
     "base": "peek-flat:item/oxidized_copper_bulb",
     "overlay": "peek-flat:item/waxed_copper_overlay"

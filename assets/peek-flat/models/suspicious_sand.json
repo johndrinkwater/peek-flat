@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_overlay",
+  "parent": "peek-flat:template_overlay",
   "textures": {
     "base": "peek-flat:item/sand",
     "overlay": "peek-flat:item/suspicious_sand_overlay"

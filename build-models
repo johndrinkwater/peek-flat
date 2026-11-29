@@ -10,6 +10,36 @@ DESTON="assets/peek-flat/models/"
 printf 'Running update script for ‘%s’\n' "${VERSIN}"
 cd $ORIGIN
 
+# TODO, for functions: provide useful info rather than skipping if files don’t exist
+
+# for simple items, wrap on_true for us, on_false for the original model descriptor
+build_regular_model() {
+	[ -f "$1" ] || break # probably want to provide useful info rather than skipping
+	local SRC=$1
+	local REFERENCE="${SRC%.*}"
+	local MATERIAL=$( echo $REFERENCE )
+	local MODEL="${MATERIAL}.json"
+	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $DESTIN$SRC
+	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$MODEL
+	printf '%s ' "${MODEL}"
+}
+
+# for slightly more awkward items that require a material change
+# build_other_model sulfur_cube_bucket.json sulphur_cube_bucket sulphur_cube_bucket
+build_awkward_model() {
+	[ -f "$1" ] || break
+	# 1 SRC
+	# 2 MATERIAL = our name for the item (armour, sulphur)
+	# 3 BASE = if item is using a stand-in material
+	local SRC=$1
+	local MATERIAL=$2
+	local BASE=$3
+	local MODEL="${MATERIAL}.json"
+	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $DESTIN$SRC
+	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
+	printf '%s ' "${MODEL}"
+}
+
 # ORES
 # --------
 
@@ -224,12 +254,7 @@ done
 
 printf '\n\nBuilding fence gates:\n'
 for SRC in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_fence_gate.json ; do
-[ -f "$SRC" ] || break
-REFERENCE="${SRC%.*}"
-MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN/$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
-printf '%s ' "${SRC}"
+build_regular_model $SRC
 done
 
 
@@ -375,10 +400,7 @@ done
 
 printf '\n\nBuilding trapdoors:\n'
 for SRC in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_trapdoor.json iron_trapdoor.json {,exposed_,oxidized_,weathered_}copper_trapdoor.json ; do
-REFERENCE="${SRC%.*}"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_bottom\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$SRC
-printf '%s ' "${SRC}"
+build_regular_model $SRC
 done
 
 for SRC in waxed_{,exposed_,oxidized_,weathered_}copper_trapdoor.json ; do
@@ -539,14 +561,16 @@ done
 # bunch of flat 2d images
 
 printf '\n\nBuilding uniques:\n'
-for SRC in allium.json amethyst_cluster.json anvil.json {,golden_,enchanted_golden_}apple.json armor_stand.json {spectral_,}arrow.json {copper,golden,diamond,iron,stone,netherite,wooden}_axe.json azalea.json azure_bluet.json {clay_,ice_,slime_,snow}ball.json bamboo.json {creeper,mojang,field_masoned,skull,globe,piglin,guster,flower,flow,bordure_indented}_banner_pattern.json barrier.json {iron,copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_bars.json beacon.json {,cooked_}beef.json beetroot{,_soup}.json bell.json {glow,sweet}_berries.json blaze_powder.json blue_orchid.json {,nether_,resin_}brick.json brown_mushroom.json big_dripleaf.json {acacia,acacia_chest,birch,birch_chest,cherry,cherry_chest,dark_oak,dark_oak_chest,jungle,jungle_chest,mangrove,mangrove_chest,oak,oak_chest,pale_oak,pale_oak_chest,poplar,poplar_chest,spruce,spruce_chest}_boat.json {bamboo,bamboo_chest}_raft.json {honey,experience,ominous,glass}_bottle.json bone{,_meal}.json {,enchanted_,knowledge_,writable_,written_}book.json bowl.json bread.json brewing_stand.json {,axolotl_,cod_,lava_,milk_,powder_snow_,pufferfish_,salmon_,sulfur_cube_,tadpole_,tropical_fish_,water_}bucket.json bush.json cactus.json cactus_flower.json cake.json calibrated_sculk_sensor.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_candle.json candle.json {,soul_}campfire.json {,golden_}carrot.json cauldron.json {iron,copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_chain.json {,cooked_}chicken.json chipped_anvil.json popped_chorus_fruit.json chorus_{flower,fruit,plant}.json cobweb.json {,char}coal.json cocoa_beans.json comparator.json {,cooked_}cod.json cookie.json copper_torch.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral_fan.json cornflower.json crimson_fungus.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_cushion.json damaged_anvil.json {,golden_}dandelion.json daylight_detector.json dead_bush.json debug_stick.json diamond.json {acacia,bamboo,birch,cherry,copper,crimson,dark_oak,exposed_copper,iron,jungle,mangrove,oak,oxidized_copper,pale_oak,poplar,spruce,warped,weathered_copper}_door.json dragon_{breath,egg}.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_dye.json {,blue_,brown_,sniffer_,turtle_}egg.json emerald.json enchanting_table.json ender_{pearl,eye}.json end_crystal.json end_portal_frame.json {open,closed}_eyeblossom.json feather.json fermented_spider_eye.json {,large_}fern.json {fire,wind}_charge.json firefly_bush.json firework_{rocket,star}.json flint{,_and_steel}.json flower_pot.json flowering_azalea.json frogspawn.json ghast_tear.json glowstone_dust.json glow_lichen.json {short_dry_,tall_,sea,short_,tall_dry_}grass.json grindstone.json gunpowder.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_hanging_sign.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_harness.json hanging_roots.json heart_of_the_sea.json {copper,golden,diamond,iron,stone,netherite,wooden}_hoe.json honeycomb.json hopper.json {,glow_}ink_sac.json ice_crystal.json icicle.json {copper,gold,iron,netherite}_ingot.json {glow_,}item_frame.json {,dried_}kelp.json ladder.json {,copper_,exposed_copper_,oxidized_copper_,weathered_copper_,soul_,waxed_copper_,waxed_exposed_copper_,waxed_oxidized_copper_,waxed_weathered_copper_}lantern.json lapis_lazuli.json large_amethyst_bud.json lead.json leaf_litter.json leather.json lectern.json lever.json lilac.json lily_of_the_valley.json lily_pad.json {,exposed_,oxidized_,weathered_}lightning_rod.json magma_cream.json mangrove_propagule.json {swamp_hut_,plains_village_,buried_treasure_,taiga_village_,ocean_monument_,abandoned_camp_,buried_mineshaft_,woodland_mansion_,warm_ocean_ruins_,desert_pyramid_,jungle_pyramid_,buried_trial_chambers_,savanna_village_,buried_ancient_city_,desert_village_,snowy_village_,filled_,}map.json medium_amethyst_bud.json {,glistering_}melon_slice.json {,chest_,command_block_,hopper_,tnt_,furnace_}minecart.json music_disc_{11,13,5,blocks,bounce,cat,chirp,creator,creator_music_box,far,flurry,lava_chicken,mall,mellohi,otherside,pigstep,precipice,relic,stal,strad,tears,wait,ward}.json disc_fragment_5.json {,cooked_}mutton.json name_tag.json nether_{sprouts,star,wart}.json netherite_scrap.json {copper,gold,iron}_nugget.json oxeye_daisy.json painting.json pale_hanging_moss.json paper.json peony.json phantom_membrane.json {copper,golden,diamond,iron,stone,netherite,wooden}_pickaxe.json pink_petals.json pitcher_{plant,pod}.json pointed_dripstone.json poppy.json {,baked_,poisonous_}potato.json {angler,miner,danger,archer,heartbreak,explorer,plenty,brewer,skull,prize,mourner,shelter,scrape,flow,howl,arms_up,burn,blade,sheaf,snort,friend,heart,guster}_pottery_sherd.json {,cooked_}porkchop.json prismarine_{crystals,shard}.json pufferfish.json pumpkin_pie.json quartz.json {,detector_,activator_,powered_}rail.json {,cooked_}rabbit.json rabbit_{foot,hide}.json raw_{copper,gold,iron}.json red_mushroom.json red_shrub.json redstone{,_torch}.json repeater.json resin_clump.json {blaze,breeze,end}_rod.json {carrot,warped_fungus}_on_a_stick.json {crimson,warped}_roots.json rose_bush.json rotten_flesh.json {,cooked_}salmon.json saddle.json {acacia,birch,cherry,dark_oak,jungle,oak,pale_oak,poplar,spruce}_sapling.json scaffolding.json sculk_sensor.json sculk_shrieker.json sculk_vein.json {armadillo,turtle}_scute.json sea_pickle.json {beetroot,melon,pumpkin,torchflower,wheat}_seeds.json {amethyst,echo}_shard.json shelf_mushroom.json {nautilus,shulker}_shell.json {copper,golden,diamond,iron,stone,netherite,wooden}_shovel.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_sign.json small_amethyst_bud.json small_dripleaf.json soul_torch.json spawner.json spider_eye.json spore_blossom.json {rabbit,mushroom,suspicious}_stew.json stick.json stonecutter.json string.json structure_void.json sugar{,_cane}.json sulfur_spike.json sunflower.json  {copper,golden,diamond,iron,stone,netherite,wooden}_sword.json target.json netherite_upgrade_smithing_template.json {bolt,coast,dune,eye,flow,host,raiser,rib,sentry,shaper,silence,snout,spire,tide,vex,ward,wayfinder,wild}_armor_trim_smithing_template.json test_instance_block.json torch.json torchflower.json totem_of_undying.json {ominous_,}trial_key.json tripwire_hook.json tropical_fish.json {orange,pink,red,white}_tulip.json vine.json {twisting,weeping}_vines.json warped_fungus.json wheat.json wither_rose.json wildflowers.json ; do
+for SRC in allium.json amethyst_cluster.json anvil.json {,golden_}apple.json armor_stand.json {spectral_,}arrow.json {copper,golden,diamond,iron,stone,netherite,wooden}_axe.json azalea.json azure_bluet.json {clay_,ice_,slime_,snow}ball.json bamboo.json {creeper,mojang,field_masoned,skull,globe,piglin,guster,flower,flow,bordure_indented}_banner_pattern.json barrier.json {iron,copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_bars.json beacon.json {,cooked_}beef.json beetroot{,_soup}.json bell.json {glow,sweet}_berries.json blaze_powder.json blue_orchid.json {,nether_,resin_}brick.json brown_mushroom.json big_dripleaf.json {acacia,acacia_chest,birch,birch_chest,cherry,cherry_chest,dark_oak,dark_oak_chest,jungle,jungle_chest,mangrove,mangrove_chest,oak,oak_chest,pale_oak,pale_oak_chest,poplar,poplar_chest,spruce,spruce_chest}_boat.json {bamboo,bamboo_chest}_raft.json {honey,experience,ominous,glass}_bottle.json bone{,_meal}.json {,enchanted_,knowledge_,writable_,written_}book.json bowl.json bread.json brewing_stand.json {,axolotl_,cod_,lava_,milk_,powder_snow_,pufferfish_,salmon_,tadpole_,tropical_fish_,water_}bucket.json cactus.json cactus_flower.json cake.json calibrated_sculk_sensor.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_candle.json candle.json {,soul_}campfire.json {,golden_}carrot.json cauldron.json {iron,copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_chain.json {,cooked_}chicken.json chipped_anvil.json popped_chorus_fruit.json chorus_{flower,fruit,plant}.json cobweb.json {,char}coal.json cocoa_beans.json comparator.json {,cooked_}cod.json cookie.json copper_torch.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral_fan.json cornflower.json crimson_fungus.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_cushion.json damaged_anvil.json {,golden_}dandelion.json daylight_detector.json dead_bush.json debug_stick.json diamond.json {acacia,bamboo,birch,cherry,copper,crimson,dark_oak,exposed_copper,iron,jungle,mangrove,oak,oxidized_copper,pale_oak,poplar,spruce,warped,weathered_copper}_door.json dragon_{breath,egg}.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_dye.json {,blue_,brown_,sniffer_,turtle_}egg.json emerald.json enchanting_table.json ender_{pearl,eye}.json end_crystal.json end_portal_frame.json {open,closed}_eyeblossom.json feather.json fermented_spider_eye.json {fire,wind}_charge.json firefly_bush.json firework_rocket.json flint{,_and_steel}.json flower_pot.json flowering_azalea.json frogspawn.json ghast_tear.json glowstone_dust.json glow_lichen.json {short_dry_,sea,tall_dry_}grass.json grindstone.json gunpowder.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_hanging_sign.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_harness.json hanging_roots.json heart_of_the_sea.json {copper,golden,diamond,iron,stone,netherite,wooden}_hoe.json honeycomb.json hopper.json {,glow_}ink_sac.json ice_crystal.json icicle.json {copper,gold,iron,netherite}_ingot.json {glow_,}item_frame.json {,dried_}kelp.json ladder.json {,copper_,exposed_copper_,oxidized_copper_,weathered_copper_,soul_,waxed_copper_,waxed_exposed_copper_,waxed_oxidized_copper_,waxed_weathered_copper_}lantern.json lapis_lazuli.json large_amethyst_bud.json lead.json leaf_litter.json leather.json lectern.json lever.json lilac.json lily_of_the_valley.json {,exposed_,oxidized_,weathered_}lightning_rod.json magma_cream.json mangrove_propagule.json {swamp_hut_,plains_village_,buried_treasure_,taiga_village_,ocean_monument_,abandoned_camp_,buried_mineshaft_,woodland_mansion_,warm_ocean_ruins_,desert_pyramid_,jungle_pyramid_,buried_trial_chambers_,savanna_village_,buried_ancient_city_,desert_village_,snowy_village_,filled_,}map.json medium_amethyst_bud.json {,glistering_}melon_slice.json {,chest_,command_block_,hopper_,tnt_,furnace_}minecart.json music_disc_{11,13,5,blocks,bounce,cat,chirp,creator,creator_music_box,far,flurry,lava_chicken,mall,mellohi,otherside,pigstep,precipice,relic,stal,strad,tears,wait,ward}.json disc_fragment_5.json {,cooked_}mutton.json name_tag.json nether_{sprouts,star,wart}.json netherite_scrap.json {copper,gold,iron}_nugget.json oxeye_daisy.json painting.json pale_hanging_moss.json paper.json peony.json phantom_membrane.json {copper,golden,diamond,iron,stone,netherite,wooden}_pickaxe.json pink_petals.json pitcher_{plant,pod}.json pointed_dripstone.json poppy.json {,baked_,poisonous_}potato.json {angler,miner,danger,archer,heartbreak,explorer,plenty,brewer,skull,prize,mourner,shelter,scrape,flow,howl,arms_up,burn,blade,sheaf,snort,friend,heart,guster}_pottery_sherd.json {,cooked_}porkchop.json prismarine_{crystals,shard}.json pufferfish.json pumpkin_pie.json quartz.json {,detector_,activator_,powered_}rail.json {,cooked_}rabbit.json rabbit_{foot,hide}.json raw_{copper,gold,iron}.json red_mushroom.json red_shrub.json redstone{,_torch}.json repeater.json resin_clump.json {blaze,breeze,end}_rod.json {carrot,warped_fungus}_on_a_stick.json {crimson,warped}_roots.json rose_bush.json rotten_flesh.json {,cooked_}salmon.json saddle.json {acacia,birch,cherry,dark_oak,jungle,oak,pale_oak,poplar,spruce}_sapling.json scaffolding.json sculk_sensor.json sculk_shrieker.json sculk_vein.json {armadillo,turtle}_scute.json sea_pickle.json {beetroot,melon,pumpkin,torchflower,wheat}_seeds.json {amethyst,echo}_shard.json shelf_mushroom.json {nautilus,shulker}_shell.json {copper,golden,diamond,iron,stone,netherite,wooden}_shovel.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_sign.json small_amethyst_bud.json small_dripleaf.json soul_torch.json spawner.json spider_eye.json spore_blossom.json {rabbit,mushroom,suspicious}_stew.json stick.json stonecutter.json string.json structure_void.json sugar{,_cane}.json sunflower.json {copper,golden,diamond,iron,stone,netherite,wooden}_sword.json target.json netherite_upgrade_smithing_template.json {bolt,coast,dune,eye,flow,host,raiser,rib,sentry,shaper,silence,snout,spire,tide,vex,ward,wayfinder,wild}_armor_trim_smithing_template.json test_instance_block.json torch.json torchflower.json totem_of_undying.json {ominous_,}trial_key.json tripwire_hook.json tropical_fish.json {orange,pink,red,white}_tulip.json {twisting,weeping}_vines.json warped_fungus.json wheat.json wither_rose.json wildflowers.json ; do
+build_regular_model $SRC
+done
+
+# For items that require tints, or our en_GB naming, or a base texture (apples)
+for SRC in bush.json enchanted_golden_apple.json {,large_}fern.json firework_star.json {tall_,short_}grass.json lily_pad.json sulfur_cube_bucket.json sulfur_spike.json vine.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/sulfur/sulphur/' )
 BASE=$( echo $MATERIAL | sed 's/enchanted_//' )
-MODEL="${MATERIAL}.json"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
-printf '%s ' "${MODEL}"
+build_awkward_model $SRC $MATERIAL $BASE
 done
 
 # Items that have complex conditions like range dispatch (brushes et al), and that also don’t have tints (quite a few organics get their greens from computation/LUT)
@@ -655,27 +679,13 @@ printf '%s ' "${MODEL}"
 done
 done
 
-# CONDUIT
+# CONDUIT + BUNDLES
 # --------
 
-for SRC in conduit.json ; do
-REFERENCE="${SRC%.*}"
-MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:conduit\" | del( .on_true.base ) | del(.on_true.transformation) | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
-printf '%s ' "${SRC}"
-done
-
-# BUNDLES
-# --------
 
 printf '\n\nBuilding bundles:\n'
-for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_bundle.json bundle.json ; do
-REFERENCE="${SRC%.*}"
-MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
-printf '%s ' "${SRC}"
+for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_bundle.json bundle.json conduit.json ; do
+build_regular_model $SRC
 done
 
 # SHULKER
@@ -684,11 +694,7 @@ done
 
 printf '\n\nBuilding shulkers:\n'
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_shulker_box.json shulker_box.json ; do
-REFERENCE="${SRC%.*}"
-MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | del(.on_true.base) | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:$REFERENCE\" | del(.on_true.transformation) | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$SRC
-printf '%s ' "${SRC}"
+build_regular_model $SRC
 done
 
 # CHESTS
@@ -697,6 +703,12 @@ done
 
 printf '\n\nBuilding chests:\n'
 for SRC in chest.json decorated_pot.json ender_chest.json trapped_chest.json {,exposed_,oxidized_,weathered_}copper_chest.json ; do
+build_regular_model $SRC
+done
+
+# TODO Fix this for Christmas
+printf '\n\nBuilding chests:\n'
+for SRC in chest.json trapped_chest.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | del(.on_true.base) | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:$REFERENCE\" | {\"model\": . } " $SRC > $DESTIN$SRC
@@ -712,20 +724,8 @@ done
 # --------
 
 printf '\n\nBuilding beds:\n'
-for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_bed.json ; do
-REFERENCE="${SRC%.*}"
-MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | del(.on_true.base) | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:$REFERENCE\" | del(.on_true.models) | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$SRC
-printf '%s ' "${SRC}"
-done
-
-for SRC in straw_bed.json ; do
-REFERENCE="${SRC%.*}"
-MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:straw_bed\" | del( .on_true.base ) | del(.on_true.transformation) | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
-printf '%s ' "${SRC}"
+for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_bed.json straw_bed.json ; do
+build_regular_model $SRC
 done
 
 # SKULLS
@@ -735,12 +735,7 @@ done
 printf '\n\nBuilding heads:\n'
 
 # Dragon head is the only one we skip a loop block for, because I doubt they’ll ever add more heads like this. (shush about piglins)
-SRC="dragon_head.json"
-REFERENCE="${SRC%.*}"
-MATERIAL=$( echo $REFERENCE )
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model.model, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:dragon_head\" | del (.on_true.kind) | {\"model\": . } " $SRC > $DESTIN$SRC
-printf '%s ' "${SRC}"
+build_regular_model "dragon_head.json"
 
 # We no longer adjust template skull but instead change the transform on the calling objects; fewer stages to cause matrix confusion
 for SRC in player_head.json skeleton_skull.json wither_skeleton_skull.json creeper_head.json zombie_head.json piglin_head.json ; do

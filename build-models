@@ -706,13 +706,14 @@ for SRC in chest.json decorated_pot.json ender_chest.json trapped_chest.json {,e
 build_regular_model $SRC
 done
 
-# TODO Fix this for Christmas
 printf '\n\nBuilding chests:\n'
 for SRC in chest.json trapped_chest.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | del(.on_true.base) | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:$REFERENCE\" | {\"model\": . } " $SRC > $DESTIN$SRC
+XMAS="chest_christmas"
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.cases[0].model = { type: \"minecraft:model\", model: \"peek-flat:$XMAS\" } | .on_true.fallback = { type: \"minecraft:model\", model: \"peek-flat:$REFERENCE\" } | {\"model\": . } " $SRC > $DESTIN$SRC
 jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$SRC
+jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${XMAS}\" } }" > $DESTON$XMAS".json"
 printf '%s ' "${SRC}"
 done
 

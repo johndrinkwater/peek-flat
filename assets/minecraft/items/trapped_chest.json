@@ -3,16 +3,12 @@
     "type": "minecraft:condition",
     "property": "peek:shulker_item",
     "on_true": {
-      "type": "minecraft:model",
+      "type": "minecraft:select",
       "cases": [
         {
           "model": {
-            "type": "minecraft:special",
-            "base": "minecraft:item/trapped_chest",
-            "model": {
-              "type": "minecraft:chest",
-              "texture": "minecraft:christmas"
-            }
+            "type": "minecraft:model",
+            "model": "peek-flat:chest_christmas"
           },
           "when": [
             "12-24",
@@ -22,16 +18,11 @@
         }
       ],
       "fallback": {
-        "type": "minecraft:special",
-        "base": "minecraft:item/trapped_chest",
-        "model": {
-          "type": "minecraft:chest",
-          "texture": "minecraft:trapped"
-        }
+        "type": "minecraft:model",
+        "model": "peek-flat:trapped_chest"
       },
       "pattern": "MM-dd",
-      "property": "minecraft:local_time",
-      "model": "peek-flat:trapped_chest"
+      "property": "minecraft:local_time"
     },
     "on_false": {
       "type": "minecraft:select",

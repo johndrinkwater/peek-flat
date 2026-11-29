@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_stairs_template",
+  "parent": "peek-flat:template_stairs",
   "textures": {
     "base": "peek-flat:item/black_wool"
   }

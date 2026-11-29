@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_stairs_overlay_template",
+  "parent": "peek-flat:template_stairs_overlay",
   "textures": {
     "base": "peek-flat:item/smooth_quartz",
     "overlay": "peek-flat:item/quartz_overlay"

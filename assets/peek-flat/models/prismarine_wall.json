@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_wall_template",
+  "parent": "peek-flat:template_wall",
   "textures": {
     "base": "peek-flat:item/prismarine"
   }

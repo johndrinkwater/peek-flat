@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_glass_pane_template",
+  "parent": "peek-flat:template_glass_pane",
   "textures": {
     "base": "peek-flat:item/lime_stained_glass"
   }

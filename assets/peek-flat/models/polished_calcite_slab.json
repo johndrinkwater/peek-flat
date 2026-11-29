@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_slab_template",
+  "parent": "peek-flat:template_slab",
   "textures": {
     "base": "peek-flat:item/polished_calcite"
   }

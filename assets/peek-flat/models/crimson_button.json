@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_button_template",
+  "parent": "peek-flat:template_button",
   "textures": {
     "base": "peek-flat:item/crimson_planks"
   }

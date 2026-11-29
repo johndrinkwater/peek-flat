@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_copper_door_overlay_template",
+  "parent": "peek-flat:template_waxed_door",
   "textures": {
     "base": "peek-flat:item/copper_door"
   }

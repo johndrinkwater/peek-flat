@@ -1,5 +1,5 @@
 {
-  "parent": "peek-flat:block_item_fence_template",
+  "parent": "peek-flat:template_fence",
   "textures": {
     "base": "peek-flat:item/jungle_planks"
   }

@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "peek:shulker_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "peek-flat:happy_ghast_spawn_egg"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/happy_ghast_spawn_egg"
+    }
+  }
+}

@@ -725,9 +725,13 @@ done
 # --------
 
 printf '\n\nBuilding spawn eggs:\n'
-for SRC in {allay,armadillo,axolotl,bat,bee,blaze,bogged,breeze,camel,cat,cave_spider,chicken,cod,cow,creaking,creeper,dolphin,donkey,drowned,elder_guardian,ender_dragon,enderman,endermite,evoker,fox,frog,ghast,glow_squid,goat,guardian,hoglin,horse,husk,iron_golem,llama,magma_cube,mooshroom,mule,ocelot,panda,parrot,phantom,piglin_brute,piglin,pig,pillager,polar_bear,pufferfish,rabbit,ravager,salmon,sheep,shulker,silverfish,skeleton_horse,skeleton,slime,sniffer,snow_golem,spider,squid,stray,strider,tadpole,trader_llama,tropical_fish,turtle,vex,villager,vindicator,wandering_trader,warden,witch,wither_skeleton,wither,wolf,zoglin,zombie_horse,zombie,zombie_villager,zombified_piglin}_spawn_egg.json ; do
+for SRC in {allay,armadillo,axolotl,bat,bee,blaze,bogged,breeze,camel,camel_husk,cat,cave_spider,chicken,cod,copper_golem,cow,creaking,creeper,dolphin,donkey,drowned,elder_guardian,ender_dragon,enderman,endermite,evoker,fox,frog,frostbite,ghast,glow_squid,goat,guardian,happy_ghast,hoglin,horse,husk,iron_golem,llama,magma_cube,mooshroom,mule,nautilus,ocelot,panda,parched,parrot,phantom,piglin_brute,piglin,pig,pillager,polar_bear,pufferfish,rabbit,ravager,salmon,sheep,shulker,silverfish,skeleton_horse,skeleton,slime,sniffer,snow_golem,spider,squid,stray,strider,tadpole,trader_llama,tropical_fish,turtle,vex,villager,vindicator,wandering_trader,warden,witch,wither_skeleton,wither,wolf,zoglin,zombie_horse,zombie,zombie_nautilus,zombie_villager,zombified_piglin}_spawn_egg.json ; do
 build_regular_model $SRC
 done
+
+SRC="sulfur_cube_spawn_egg.json"
+MATERIAL="sulphur_cube_spawn_egg"
+build_awkward_model $SRC $MATERIAL $MATERIAL
 
 # BED
 # --------

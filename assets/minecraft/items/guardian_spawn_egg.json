@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "peek:shulker_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "peek-flat:guardian_spawn_egg"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/guardian_spawn_egg"
+    }
+  }
+}

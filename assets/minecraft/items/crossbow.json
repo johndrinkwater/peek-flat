@@ -3,8 +3,28 @@
     "type": "minecraft:condition",
     "property": "peek:shulker_item",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "peek-flat:crossbow"
+      "type": "minecraft:select",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "peek-flat:crossbow_arrow"
+          },
+          "when": "arrow"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "peek-flat:crossbow_firework"
+          },
+          "when": "rocket"
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "peek-flat:crossbow"
+      },
+      "property": "minecraft:charge_type"
     },
     "on_false": {
       "type": "minecraft:select",

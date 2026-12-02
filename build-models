@@ -574,7 +574,7 @@ build_awkward_model $SRC $MATERIAL $BASE
 done
 
 # Items that have complex conditions like range dispatch (brushes et al), and that also don’t have tints (quite a few organics get their greens from computation/LUT)
-for SRC in brush.json {copper,chainmail,golden,diamond,iron,netherite}_boots.json {copper,chainmail,golden,diamond,iron,netherite}_chestplate.json {copper,chainmail,golden,diamond,iron,turtle,netherite}_helmet.json {copper,chainmail,golden,diamond,iron,netherite}_leggings.json {copper,golden,diamond,iron,netherite}_horse_armor.json {copper,golden,diamond,iron,netherite}_nautilus_armor.json {copper,golden,diamond,iron,stone,netherite,wooden}_spear.json fishing_rod.json {cross,}bow.json mace.json shears.json goat_horn.json spyglass.json trident.json ; do
+for SRC in brush.json {copper,chainmail,golden,diamond,iron,netherite}_boots.json {copper,chainmail,golden,diamond,iron,netherite}_chestplate.json {copper,chainmail,golden,diamond,iron,turtle,netherite}_helmet.json {copper,chainmail,golden,diamond,iron,netherite}_leggings.json {copper,golden,diamond,iron,netherite}_horse_armor.json {copper,golden,diamond,iron,netherite}_nautilus_armor.json {copper,golden,diamond,iron,stone,netherite,wooden}_spear.json fishing_rod.json bow.json mace.json shears.json goat_horn.json spyglass.json trident.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
@@ -596,6 +596,19 @@ jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat
 jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_log\" } }" > $DESTON$BASE"_log.json"
 jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_fail\" } }" > $DESTON$BASE"_fail.json"
 jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_start\" } }" > $DESTON$BASE"_start.json"
+printf '%s ' "${MODEL}"
+done
+
+# Crossbow, with loaded variants
+for SRC in crossbow.json ; do
+REFERENCE="${SRC%.*}"
+MATERIAL=$( echo $REFERENCE )
+BASE=$( echo $MATERIAL )
+MODEL="${MATERIAL}.json"
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.cases[0].model.model |= sub(\"minecraft:item\/\"; \"peek-flat:\") | .on_true.cases[1].model.model |= sub(\"minecraft:item\/\"; \"peek-flat:\") | .on_true.fallback = .on_true.fallback.on_false | .on_true.fallback.model |= sub(\"minecraft:item\/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
+jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_arrow\" } }" > $DESTON$BASE"_arrow.json"
+jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_firework\" } }" > $DESTON$BASE"_firework.json"
 printf '%s ' "${MODEL}"
 done
 

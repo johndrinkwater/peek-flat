@@ -620,7 +620,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model.on_false, on_false: .model } | .on_true.base = \"peek-flat:${MATERIAL}\" | .on_true.transformation = .on_false.transformation | {\"model\": . } " $SRC > $DESTIN$SRC
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model.on_false, on_false: .model } | .on_true.base = \"peek-flat:template_${MATERIAL}\" | .on_true.transformation = .on_false.transformation | {\"model\": . } " $SRC > $DESTIN$SRC
 # TODO our shield template needs generating from Mojang’s to ours, make a codified jq format
 printf '%s ' "${MODEL}"
 done

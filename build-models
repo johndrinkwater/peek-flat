@@ -20,6 +20,13 @@ build_templated_model() {
 	jq -n "{ \"parent\": \"peek-flat:${TEMPLATE}\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
 }
 
+# for generated (ie model from texture) items
+build_generated_model() {
+	local MATERIAL=$1	# our name for the item (armour, sulphur)
+	local SRC=$2		# 
+	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
+}
+
 # for simple items, wrap on_true for us, on_false for the original model descriptor
 build_regular_item() {
 	[ -f "$1" ] || break # probably want to provide useful info rather than skipping
@@ -28,7 +35,7 @@ build_regular_item() {
 	local MATERIAL=$( echo $REFERENCE )
 	local MODEL="${MATERIAL}.json"
 	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$MODEL
+	build_generated_model $MATERIAL $MODEL
 	printf '%s ' "${MODEL}"
 }
 
@@ -36,17 +43,15 @@ build_regular_item() {
 # build_other_model sulfur_cube_bucket.json sulphur_cube_bucket sulphur_cube_bucket
 build_awkward_item() {
 	[ -f "$1" ] || break
-	# 1 SRC
-	# 2 MATERIAL = our name for the item (armour, sulphur)
-	# 3 BASE = if item is using a stand-in material
-	local SRC=$1
-	local MATERIAL=$2
-	local BASE=$3
+	local SRC=$1		#
+	local MATERIAL=$2	# our name for the item (armour, sulphur)
+	local BASE=$3		# if item is using a stand-in material
 	local MODEL="${MATERIAL}.json"
 	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
+	build_generated_model $BASE $MODEL
 	printf '%s ' "${MODEL}"
 }
+
 
 # ORES
 # --------
@@ -588,7 +593,7 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
+build_generated_model $BASE $MODEL
 # jq -n '{ condition: "!wearableTextures" }' > $DESTIN$g".rpo"
 printf '%s ' "${MODEL}"
 done
@@ -601,10 +606,10 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.cases[0].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[1].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[2].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[2].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.fallback.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_accept\" } }" > $DESTON$BASE"_accept.json"
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_log\" } }" > $DESTON$BASE"_log.json"
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_fail\" } }" > $DESTON$BASE"_fail.json"
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_start\" } }" > $DESTON$BASE"_start.json"
+build_generated_model $BASE"_accept" $BASE"_accept.json"
+build_generated_model $BASE"_log" $BASE"_log.json"
+build_generated_model $BASE"_fail" $BASE"_fail.json"
+build_generated_model $BASE"_start" $BASE"_start.json"
 printf '%s ' "${MODEL}"
 done
 
@@ -616,9 +621,9 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.cases[0].model.model |= sub(\"minecraft:item\/\"; \"peek-flat:\") | .on_true.cases[1].model.model |= sub(\"minecraft:item\/\"; \"peek-flat:\") | .on_true.fallback = .on_true.fallback.on_false | .on_true.fallback.model |= sub(\"minecraft:item\/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_arrow\" } }" > $DESTON$BASE"_arrow.json"
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_firework\" } }" > $DESTON$BASE"_firework.json"
+build_generated_model $BASE $MODEL
+build_generated_model $BASE"_arrow" $BASE"_arrow.json"
+build_generated_model $BASE"_firework" $BASE"_firework.json"
 printf '%s ' "${MODEL}"
 done
 
@@ -677,7 +682,7 @@ MODEL="${MATERIAL}.json"
 MODEL_DYED="${MATERIAL}_dyed.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.on_false.model = \"peek-flat:${MATERIAL}\" | .on_true.on_true.model = \"peek-flat:${MATERIAL}_dyed\" | {\"model\": . } " $SRC > $DESTIN$SRC
 jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\", \"layer1\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$MODEL_DYED
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
+build_generated_model $BASE $MODEL
 printf '%s ' "${MODEL}"
 done
 
@@ -688,8 +693,8 @@ BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 MODEL_BORK="${MATERIAL}_broken.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.on_false.model = \"peek-flat:${MATERIAL}\" | .on_true.on_true.model = \"peek-flat:${MATERIAL}_broken\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_broken\" } }" > $DESTON$MODEL_BORK
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\" } }" > $DESTON$MODEL
+build_generated_model $BASE"_broken" $MODEL_BORK
+build_generated_model $BASE $MODEL
 printf '%s ' "${MODEL}"
 done
 
@@ -720,7 +725,7 @@ if [ "$levels" == "6" ]; then
 BEFERENCE="${REFERENCE}"
 fi
 MODEL="${BEFERENCE}.json"
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BEFERENCE}\" } }" > $DESTON$MODEL
+build_generated_model $BEFERENCE $MODEL
 printf '%s ' "${MODEL}"
 done
 done
@@ -757,8 +762,8 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 XMAS="chest_christmas"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.cases[0].model = { type: \"minecraft:model\", model: \"peek-flat:$XMAS\" } | .on_true.fallback = { type: \"minecraft:model\", model: \"peek-flat:$REFERENCE\" } | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${REFERENCE}\" } }" > $DESTON$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${XMAS}\" } }" > $DESTON$XMAS".json"
+build_generated_model $REFERENCE $SRC
+build_generated_model $XMAS $XMAS".json"
 printf '%s ' "${SRC}"
 done
 

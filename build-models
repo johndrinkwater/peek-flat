@@ -23,8 +23,8 @@ build_templated_model() {
 # for generated (ie model from texture) items
 build_generated_model() {
 	local MATERIAL=$1	# our name for the item (armour, sulphur)
-	local SRC=$2		# 
-	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
+	local SRC=$2		#
+	jq -n "{ \"parent\": \"minecraft:item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
 }
 
 # for generated (ie model from texture) items with overlays
@@ -32,7 +32,7 @@ build_generated_model_with_overlay() {
 	local BASE=$1		#
 	local OVERLAY=$2	#
 	local SRC=$3		#
-	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\", \"layer1\": \"peek-flat:item/${OVERLAY}\" } }" > $DESTON$SRC
+	jq -n "{ \"parent\": \"minecraft:item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\", \"layer1\": \"peek-flat:item/${OVERLAY}\" } }" > $DESTON$SRC
 }
 
 # for simple items, wrap on_true for us, on_false for the original model descriptor

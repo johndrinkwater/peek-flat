@@ -27,6 +27,14 @@ build_generated_model() {
 	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
 }
 
+# for generated (ie model from texture) items with overlays
+build_generated_model_with_overlay() {
+	local BASE=$1		#
+	local OVERLAY=$2	#
+	local SRC=$3		#
+	jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\", \"layer1\": \"peek-flat:item/${OVERLAY}\" } }" > $DESTON$SRC
+}
+
 # for simple items, wrap on_true for us, on_false for the original model descriptor
 build_regular_item() {
 	[ -f "$1" ] || break # probably want to provide useful info rather than skipping
@@ -659,7 +667,7 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : { tints: .model.fallback.tints }, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\", \"layer1\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$MODEL
+build_generated_model_with_overlay $BASE ${BASE}"_overlay" $MODEL
 printf '%s ' "${MODEL}"
 done
 
@@ -670,7 +678,7 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\", \"layer1\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$MODEL
+build_generated_model_with_overlay $BASE ${BASE}"_overlay" $MODEL
 printf '%s ' "${MODEL}"
 done
 
@@ -681,7 +689,7 @@ BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 MODEL_DYED="${MATERIAL}_dyed.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.on_false.model = \"peek-flat:${MATERIAL}\" | .on_true.on_true.model = \"peek-flat:${MATERIAL}_dyed\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}\", \"layer1\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$MODEL_DYED
+build_generated_model_with_overlay $BASE ${BASE}"_overlay" $MODEL_DYED
 build_generated_model $BASE $MODEL
 printf '%s ' "${MODEL}"
 done
@@ -707,7 +715,7 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL | sed 's/lingering_//' | sed 's/splash_//' )
 MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"minecraft:item/generated\", \"textures\": { \"layer0\": \"peek-flat:item/${BASE}_overlay\", \"layer1\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$MODEL
+build_generated_model_with_overlay ${BASE}"_overlay" $MATERIAL $MODEL
 printf '%s ' "${MODEL}"
 done
 

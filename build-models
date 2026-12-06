@@ -20,6 +20,15 @@ build_templated_model() {
 	jq -n "{ \"parent\": \"peek-flat:${TEMPLATE}\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
 }
 
+# for templated items
+build_templated_model_with_overlay() {
+	local TEMPLATE=$1	# parent model
+	local MATERIAL=$2	# our name for the item (armour, sulphur)
+	local OVERLAY=$3	#
+	local SRC=$4		#
+	jq -n "{ \"parent\": \"peek-flat:${TEMPLATE}\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${OVERLAY}\" } }" > $DESTON$SRC
+}
+
 # for generated (ie model from texture) items
 build_generated_model() {
 	local MATERIAL=$1	# our name for the item (armour, sulphur)
@@ -85,7 +94,7 @@ if [ "${REFERENCE:0:6}" == "nether" ]; then
 	BASE="netherrack"
 fi
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_overlay' $BASE $MATERIAL"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -146,7 +155,7 @@ if [ "$BASE" == "purpur_pillar" ]; then
 	BASE="purpur"
 fi
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\"_0\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_overlay' $BASE $MATERIAL"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -158,7 +167,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_block//' )
 BASE="dirt"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_overlay_tinted\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${MATERIAL}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_overlay_tinted' $BASE $MATERIAL"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -171,7 +180,7 @@ for SRC in waxed_copper_block.json waxed_{exposed_,oxidized_,weathered_}copper.j
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/waxed_copper_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_overlay' $MATERIAL 'waxed_copper_overlay' $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -180,7 +189,7 @@ for SRC in waxed_{,exposed_,oxidized_,weathered_}copper_chest.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true: { \"type\": \"minecraft:model\", \"model\": \"peek-flat:${REFERENCE}\" }, on_false: .model } | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/waxed_copper_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_overlay' $MATERIAL 'waxed_copper_overlay' $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -201,7 +210,7 @@ if [ "$MATERIAL" == "cracked_stone_bricks" ]; then
 	MATERIAL="stone_bricks"
 fi
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":infested_\")| {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -298,7 +307,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_wall//' | sed 's/mossy_//' | sed 's/brick/bricks/' )
 BASE=$( echo $REFERENCE | sed 's/_wall//' | sed 's/brick/bricks/' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_wall_mossy\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_wall_mossy' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -346,7 +355,7 @@ if [ "$MATERIAL" == "petrified_oak" ]; then
 fi
 BASE=$( echo $REFERENCE | sed 's/_slab//' | sed 's/brick/bricks/' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_slab_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_slab_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -357,7 +366,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' | sed 's/waxed_//' )
 BASE="waxed_copper"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_slab_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_slab_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -401,7 +410,7 @@ if [ "$MATERIAL" == "quartz" ]; then
 fi
 BASE=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/brick/bricks/' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_stairs_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_stairs_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -411,7 +420,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/waxed_//' )
 BASE="waxed_copper"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $DESTIN$SRC
-jq -n "{ \"parent\": \"peek-flat:template_stairs_overlay\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${BASE}_overlay\" } }" > $DESTON$SRC
+build_templated_model_with_overlay 'template_stairs_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
 

@@ -47,7 +47,7 @@ build_generated_model_with_overlay() {
 # for simple items, wrap on_true for us, on_false for the original model descriptor
 build_regular_item() {
 	[ -f "$1" ] || break # probably want to provide useful info rather than skipping
-	local SRC=$1
+	local SRC=$1		# mc-item-name.json
 	local REFERENCE="${SRC%.*}"
 	local MATERIAL=$( echo $REFERENCE )
 	local MODEL="${MATERIAL}.json"
@@ -60,7 +60,7 @@ build_regular_item() {
 # build_other_model sulfur_cube_bucket.json sulphur_cube_bucket sulphur_cube_bucket
 build_awkward_item() {
 	[ -f "$1" ] || break
-	local SRC=$1		#
+	local SRC=$1		# mc-item-name.json
 	local MATERIAL=$2	# our name for the item (armour, sulphur)
 	local BASE=$3		# if item is using a stand-in material
 	local MODEL="${MATERIAL}.json"
@@ -69,6 +69,12 @@ build_awkward_item() {
 	printf '%s ' "${MODEL}"
 }
 
+# for more complicated situations (ie material adjustments), we slot this in, rather than build_*_item()
+create_simple_item() {
+	[ -f "$1" ] || break
+	local SRC=$1		# mc-item-name.json
+	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN/$SRC
+}
 
 # ORES
 # --------
@@ -77,7 +83,7 @@ printf '\nBuilding ore:\n'
 for SRC in coal_block.json diamond_block.json emerald_block.json gold_block.json iron_block.json lapis_block.json netherite_block.json raw_copper_block.json raw_gold_block.json raw_iron_block.json redstone_block.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -93,7 +99,7 @@ fi
 if [ "${REFERENCE:0:6}" == "nether" ]; then
 	BASE="netherrack"
 fi
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model_with_overlay 'template_overlay' $BASE $MATERIAL"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
@@ -166,7 +172,7 @@ for SRC in dirt_path.json farmland.json grass_block.json mycelium.json podzol.js
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_block//' )
 BASE="dirt"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model_with_overlay 'template_overlay_tinted' $BASE $MATERIAL"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
@@ -222,7 +228,7 @@ printf '\n\nBuilding wood:\n'
 for SRC in {acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce}_wood.json bamboo_block.json bamboo_mosaic.json crimson_hyphae.json warped_hyphae.json stripped_{acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce}_wood.json stripped_crimson_hyphae.json stripped_warped_hyphae.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -234,7 +240,7 @@ printf '\n\nBuilding log:\n'
 for SRC in {acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce}_log.json crimson_stem.json warped_stem.json stripped_{acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce}_log.json stripped_bamboo_block.json stripped_crimson_stem.json stripped_warped_stem.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -246,7 +252,7 @@ printf '\n\nBuilding leaves:\n'
 for SRC in {acacia,birch,cherry,dark_oak,jungle,mangrove,oak,pale_oak,spruce}_leaves.json azalea_leaves.json flowering_azalea_leaves.json orange_poplar_leaves.json yellow_poplar_leaves.json red_poplar_leaves.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model , on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_tinted' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -258,7 +264,7 @@ printf '\n\nBuilding planks:\n'
 for SRC in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_planks.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -274,7 +280,7 @@ MATERIAL=$( echo $REFERENCE | sed 's/_fence/_planks/' )
 if [ "$MATERIAL" == "nether_brick_planks" ]; then
 	MATERIAL="nether_bricks"
 fi
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN/$SRC
+create_simple_item $SRC
 build_templated_model 'template_fence' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -296,7 +302,7 @@ printf '\n\nBuilding wall:\n'
 for SRC in andesite_wall.json blackstone_wall.json brick_wall.json calcite_wall.json cinnabar_brick_wall.json cinnabar_wall.json cobbled_deepslate_wall.json cobblestone_wall.json deepslate_brick_wall.json deepslate_tile_wall.json diorite_wall.json end_stone_brick_wall.json granite_wall.json mud_brick_wall.json nether_brick_wall.json packed_ice_brick_wall.json polished_blackstone_brick_wall.json polished_blackstone_wall.json polished_calcite_brick_wall.json polished_calcite_wall.json polished_cinnabar_wall.json polished_deepslate_wall.json polished_sulfur_wall.json polished_tuff_wall.json prismarine_wall.json red_nether_brick_wall.json red_sandstone_wall.json resin_brick_wall.json sandstone_wall.json snow_brick_wall.json stone_brick_wall.json sulfur_brick_wall.json sulfur_wall.json tuff_brick_wall.json tuff_wall.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_wall//' | sed 's/sulfur/sulphur/' | sed 's/brick/bricks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_wall' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -306,7 +312,7 @@ for SRC in mossy_cobblestone_wall.json mossy_stone_brick_wall.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_wall//' | sed 's/mossy_//' | sed 's/brick/bricks/' )
 BASE=$( echo $REFERENCE | sed 's/_wall//' | sed 's/brick/bricks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model_with_overlay 'template_wall_mossy' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
@@ -318,7 +324,7 @@ printf '\n\nBuilding slabs:\n'
 for SRC in andesite_slab.json bamboo_mosaic_slab.json blackstone_slab.json brick_slab.json calcite_slab.json cinnabar_brick_slab.json cinnabar_slab.json cobbled_deepslate_slab.json cobblestone_slab.json cut_copper_slab.json dark_prismarine_slab.json deepslate_brick_slab.json deepslate_tile_slab.json diorite_slab.json end_stone_brick_slab.json exposed_cut_copper_slab.json granite_slab.json mud_brick_slab.json nether_brick_slab.json oxidized_cut_copper_slab.json packed_ice_brick_slab.json polished_andesite_slab.json polished_blackstone_brick_slab.json polished_blackstone_slab.json polished_calcite_brick_slab.json polished_calcite_slab.json polished_cinnabar_slab.json polished_deepslate_slab.json polished_diorite_slab.json polished_granite_slab.json polished_sulfur_slab.json polished_tuff_slab.json prismarine_brick_slab.json prismarine_slab.json purpur_slab.json red_nether_brick_slab.json red_sandstone_slab.json resin_brick_slab.json sandstone_slab.json smooth_quartz_slab.json smooth_stone_slab.json snow_brick_slab.json stone_brick_slab.json stone_slab.json sulfur_brick_slab.json sulfur_slab.json tuff_brick_slab.json tuff_slab.json weathered_cut_copper_slab.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' | sed 's/sulfur/sulphur/' | sed 's/brick/bricks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_slab' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -327,7 +333,7 @@ done
 for SRC in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_slab.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' | sed 's/$/_planks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_slab' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -336,7 +342,7 @@ done
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_wool_slab.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_concrete_slab.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_slab' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -354,7 +360,7 @@ if [ "$MATERIAL" == "petrified_oak" ]; then
 	MATERIAL="oak_planks"
 fi
 BASE=$( echo $REFERENCE | sed 's/_slab//' | sed 's/brick/bricks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model_with_overlay 'template_slab_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
@@ -378,7 +384,7 @@ printf '\n\nBuilding stairs:\n'
 for SRC in andesite_stairs.json bamboo_mosaic_stairs.json blackstone_stairs.json brick_stairs.json calcite_stairs.json cinnabar_brick_stairs.json cinnabar_stairs.json cobbled_deepslate_stairs.json cobblestone_stairs.json cut_copper_stairs.json dark_prismarine_stairs.json deepslate_brick_stairs.json deepslate_tile_stairs.json diorite_stairs.json end_stone_brick_stairs.json exposed_cut_copper_stairs.json granite_stairs.json mud_brick_stairs.json nether_brick_stairs.json oxidized_cut_copper_stairs.json packed_ice_brick_stairs.json polished_andesite_stairs.json polished_blackstone_brick_stairs.json polished_blackstone_stairs.json polished_calcite_brick_stairs.json polished_calcite_stairs.json polished_cinnabar_stairs.json polished_deepslate_stairs.json polished_diorite_stairs.json polished_granite_stairs.json polished_sulfur_stairs.json polished_tuff_stairs.json prismarine_brick_stairs.json prismarine_stairs.json purpur_stairs.json red_nether_brick_stairs.json red_sandstone_stairs.json resin_brick_stairs.json sandstone_stairs.json smooth_quartz_stairs.json snow_brick_stairs.json stone_brick_stairs.json stone_stairs.json sulfur_brick_stairs.json sulfur_stairs.json tuff_brick_stairs.json tuff_stairs.json weathered_cut_copper_stairs.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/sulfur/sulphur/' | sed 's/brick/bricks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_stairs' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -387,7 +393,7 @@ done
 for SRC in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_stairs.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/$/_planks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_stairs' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -396,7 +402,7 @@ done
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_wool_stairs.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_concrete_stairs.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_stairs' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -409,7 +415,7 @@ if [ "$MATERIAL" == "quartz" ]; then
 	MATERIAL="smooth_quartz"
 fi
 BASE=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/brick/bricks/' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model_with_overlay 'template_stairs_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
 done
@@ -480,7 +486,7 @@ fi
 if [ "$MATERIAL" == "polished_blackstone_planks" ]; then
 	MATERIAL="polished_blackstone"
 fi
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_rug' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -499,7 +505,7 @@ fi
 if [ "$MATERIAL" == "polished_blackstone_planks" ]; then
 	MATERIAL="polished_blackstone"
 fi
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_button' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -511,7 +517,7 @@ done
 printf '\n\nBuilding concrete:\n'
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_concrete.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_concrete_powder.json ; do
 REFERENCE="${SRC%.*}"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $REFERENCE $SRC
 printf '%s ' "${SRC}"
 done
@@ -523,7 +529,7 @@ done
 printf '\n\nBuilding terracotta:\n'
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_terracotta.json terracotta.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_glazed_terracotta.json ; do
 REFERENCE="${SRC%.*}"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $REFERENCE $SRC
 printf '%s ' "${SRC}"
 done
@@ -535,7 +541,7 @@ done
 printf '\n\nBuilding wool:\n'
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_wool.json ; do
 REFERENCE="${SRC%.*}"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $REFERENCE $SRC
 printf '%s ' "${SRC}"
 done
@@ -549,7 +555,7 @@ fi
 if [ "$MATERIAL" == "moss_wool" ]; then
 	MATERIAL="moss_block"
 fi
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_rug' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -570,7 +576,7 @@ printf '\n\nBuilding glass:\n'
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_stained_glass.json glass.json tinted_glass.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template_glass' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done

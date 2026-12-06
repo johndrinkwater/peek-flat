@@ -15,18 +15,18 @@ cd $ORIGIN
 # for templated items
 build_templated_model() {
 	local TEMPLATE=$1	# parent model
-	local MATERIAL=$2	# our name for the item (armour, sulphur)
+	local BASE=$2		# our name for the item (armour, sulphur)
 	local SRC=$3		#
-	jq -n "{ \"parent\": \"peek-flat:${TEMPLATE}\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\" } }" > $DESTON$SRC
+	jq -n "{ \"parent\": \"peek-flat:${TEMPLATE}\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\" } }" > $DESTON$SRC
 }
 
 # for templated items
 build_templated_model_with_overlay() {
 	local TEMPLATE=$1	# parent model
-	local MATERIAL=$2	# our name for the item (armour, sulphur)
+	local BASE=$2		# our name for the item (armour, sulphur)
 	local OVERLAY=$3	#
 	local SRC=$4		#
-	jq -n "{ \"parent\": \"peek-flat:${TEMPLATE}\", \"textures\": { \"base\": \"peek-flat:item/${MATERIAL}\", \"overlay\": \"peek-flat:item/${OVERLAY}\" } }" > $DESTON$SRC
+	jq -n "{ \"parent\": \"peek-flat:${TEMPLATE}\", \"textures\": { \"base\": \"peek-flat:item/${BASE}\", \"overlay\": \"peek-flat:item/${OVERLAY}\" } }" > $DESTON$SRC
 }
 
 # for generated (ie model from texture) items
@@ -49,11 +49,9 @@ build_regular_item() {
 	[ -f "$1" ] || break # probably want to provide useful info rather than skipping
 	local SRC=$1		# mc-item-name.json
 	local REFERENCE="${SRC%.*}"
-	local MATERIAL=$( echo $REFERENCE )
-	local MODEL="${MATERIAL}.json"
 	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $DESTIN$SRC
-	build_generated_model $MATERIAL $MODEL
-	printf '%s ' "${MODEL}"
+	build_generated_model $REFERENCE $SRC
+	printf '%s ' "${SRC}"
 }
 
 # for slightly more awkward items that require a material change

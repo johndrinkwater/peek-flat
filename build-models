@@ -73,7 +73,7 @@ build_awkward_item() {
 create_simple_item() {
 	[ -f "$1" ] || break
 	local SRC=$1		# mc-item-name.json
-	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | {\"model\": . } " $SRC > $DESTIN/$SRC
+	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\"_0\"; \"\") | {\"model\": . } " $SRC > $DESTIN/$SRC
 }
 
 # ORES
@@ -117,7 +117,7 @@ fi
 if [ "$MATERIAL" == "snow_block" ]; then
 	MATERIAL="snow"
 fi
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\"_0\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model 'template' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -160,7 +160,7 @@ fi
 if [ "$BASE" == "purpur_pillar" ]; then
 	BASE="purpur"
 fi
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\"_0\"; \"\") | {\"model\": . } " $SRC > $DESTIN$SRC
+create_simple_item $SRC
 build_templated_model_with_overlay 'template_overlay' $BASE $MATERIAL"_overlay" $SRC
 printf '%s ' "${SRC}"
 done

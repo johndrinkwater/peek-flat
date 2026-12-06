@@ -676,7 +676,7 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model.on_false, on_false: .model } | .on_true.base = \"peek-flat:template_${MATERIAL}\" | .on_true.transformation = .on_false.transformation | {\"model\": . } " $SRC > $DESTIN$SRC
-# TODO our shield template needs generating from Mojang’s to ours, make a codified jq format
+jq -c ". | .display.fixed.scale = [0.63,0.63,0.55] | .display.fixed.translation = [-5.05,5.0,-3.8]" ../models/item/shield.json > $DESTON"template_shield.json"
 printf '%s ' "${MODEL}"
 done
 
@@ -690,6 +690,7 @@ MODEL="${MATERIAL}.json"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.base |= sub(\"minecraft:item/\"; \"peek-flat:\") | .on_true.transformation = .on_false.transformation | {\"model\": . } " $SRC > $DESTIN$SRC
 printf '%s ' "${MODEL}"
 done
+jq -c ". | .display.fixed.translation = [0, -3.5, 0.1]" ../models/item/template_banner.json > $DESTON"template_banner.json"
 
 # LEATHER
 # --------

@@ -829,6 +829,23 @@ for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,
 build_regular_item $SRC
 done
 
+# CLOCK
+# --------
+
+printf '\n\nBuilding clock:\n'
+SRC="clock.json"
+REFERENCE="${SRC%.*}"
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $DESTIN$SRC
+build_generated_model 'clock_00' $SRC
+
+# We simplify fallback, because it is just another 64 block of model references, which is madness
+# jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.fallback = .on_true.cases[0].model.entries[0].model | .on_true.cases[0].model.entries[].model.model |= sub(\"minecraft:item/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+#for SRC in clock_{00..63}.json ; do
+#REFERENCE="${SRC%.*}"
+#build_generated_model $REFERENCE $SRC
+#printf '%s ' "${REFERENCE}"
+#done
+
 # SKULLS
 # --------
 # This includes player heads, mob heads, etc

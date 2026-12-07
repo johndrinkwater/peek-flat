@@ -1,16 +1,16 @@
 {
 	"pack": {
 		"description":"§B‘Flat’ shulker icons\n§2%VERSION% §8•§7 by §6johndrinkwater  \n§7Don’t forget to install Peek!",
-		"pack_format": 104,
-		"min_format":55,
+		"pack_format": 64,
+		"min_format":46,
 		"max_format":104,
-		"supported_formats": [55, 64]
+		"supported_formats": [46, 64]
 	},
 	"overlays":{
 		"entries": [
 			{
-				"formats": { "min_inclusive": 55, "max_inclusive": 75 },
-				"min_format": 55,
+				"formats": { "min_inclusive": 46, "max_inclusive": 75 },
+				"min_format": 46,
 				"max_format": 75,
 				"directory": "overlay_old_beds"
 			},
@@ -21,8 +21,14 @@
 				"directory": "overlay_parted_beds"
 			},
 			{
-				"formats": { "min_inclusive": 55, "max_inclusive": 75 },
-				"min_format": 55,
+				"formats": { "min_inclusive": 46, "max_inclusive": 55 },
+				"min_format": 46,
+				"max_format": 55,
+				"directory": "overlay_old_player_head"
+			},
+			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 75 },
+				"min_format": 46,
 				"max_format": 75,
 				"directory": "overlay_old_skulls"
 			}

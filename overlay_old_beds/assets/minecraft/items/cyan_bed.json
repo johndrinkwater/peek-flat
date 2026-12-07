@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "peek:shulker_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "peek-flat:cyan_bed"
+    },
+    "on_false": {
+      "type": "minecraft:special",
+      "base": "minecraft:item/cyan_bed",
+      "model": {
+        "type": "minecraft:bed",
+        "texture": "minecraft:cyan"
+      }
+    }
+  }
+}

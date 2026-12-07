@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "peek:shulker_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "peek-flat:lime_bed"
+    },
+    "on_false": {
+      "type": "minecraft:special",
+      "base": "minecraft:item/lime_bed",
+      "model": {
+        "type": "minecraft:bed",
+        "texture": "minecraft:lime"
+      }
+    }
+  }
+}

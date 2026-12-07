@@ -1,0 +1,12 @@
+{
+    "textures": {
+        "particle": "block/soul_sand"
+    },
+    "display": {
+        "fixed": {
+            "rotation": [ 0, 180, 0 ],
+            "translation": [ 0, 4, 0.58],
+            "scale":[ 1, 1, 0.35 ]
+        }
+    }
+}

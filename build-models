@@ -193,7 +193,7 @@ for SRC in waxed_copper_block.json waxed_{exposed_,oxidized_,weathered_}copper.j
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $DESTIN$SRC
-build_templated_model_with_overlay 'template_overlay' $MATERIAL 'waxed_copper_overlay' $SRC
+build_templated_model_with_overlay 'template_overlay' $MATERIAL 'waxed_overlay' $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -202,7 +202,7 @@ for SRC in waxed_{,exposed_,oxidized_,weathered_}copper_chest.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true: { \"type\": \"minecraft:model\", \"model\": \"peek-flat:${REFERENCE}\" }, on_false: .model } | {\"model\": . } " $SRC > $DESTIN$SRC
-build_templated_model_with_overlay 'template_overlay' $MATERIAL 'waxed_copper_overlay' $SRC
+build_templated_model_with_overlay 'template_overlay' $MATERIAL 'waxed_overlay' $SRC
 printf '%s ' "${SRC}"
 done
 
@@ -377,7 +377,7 @@ done
 for SRC in waxed_{,exposed_,oxidized_,weathered_}cut_copper_slab.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' | sed 's/waxed_//' )
-BASE="waxed_copper"
+BASE="waxed"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $DESTIN$SRC
 build_templated_model_with_overlay 'template_slab_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"
@@ -431,7 +431,7 @@ done
 for SRC in waxed_{,exposed_,oxidized_,weathered_}cut_copper_stairs.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/waxed_//' )
-BASE="waxed_copper"
+BASE="waxed"
 jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $DESTIN$SRC
 build_templated_model_with_overlay 'template_stairs_overlay' $MATERIAL $BASE"_overlay" $SRC
 printf '%s ' "${SRC}"

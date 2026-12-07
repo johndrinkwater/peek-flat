@@ -3,7 +3,7 @@
 	"parent": "peek-flat:template",
 	"textures": {
 		"base": "peek-flat:item/lightning_rod",
-		"overlay": "peek-flat:item/waxed_copper_overlay"
+		"overlay": "peek-flat:item/waxed_overlay"
 	},
 	"elements": [
 		{

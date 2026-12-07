@@ -846,6 +846,22 @@ build_generated_model 'clock_00' $SRC
 #printf '%s ' "${REFERENCE}"
 #done
 
+# COMPASSES
+# --------
+
+printf '\n\nBuilding compass:\n'
+SRC="compass.json"
+REFERENCE="${SRC%.*}"
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $DESTIN$SRC
+build_generated_model 'compass_16' $SRC
+printf '%s ' "${REFERENCE}"
+
+SRC="recovery_compass.json"
+REFERENCE="${SRC%.*}"
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $DESTIN$SRC
+build_generated_model 'recovery_compass_16' $SRC
+printf '%s ' "${REFERENCE}"
+
 # SKULLS
 # --------
 # This includes player heads, mob heads, etc

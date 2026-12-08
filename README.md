@@ -28,7 +28,7 @@ With | Without
 
 Recently added new blocks:
 
-![New copper block variants for 1.21](Screenshots/example-1-21-copper.png)
+![New blocks from 26.4, 26.3](Screenshots/example-26-ice.png)
 
 We support disabling animations and armour parts of the resourcepack with [respackopts](https://www.curseforge.com/minecraft/mc-mods/respackopts)
 

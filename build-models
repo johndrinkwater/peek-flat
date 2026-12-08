@@ -1,7 +1,7 @@
 #!/bin/bash
 
 PROJET="peek-flat/"
-VERSIN="26.3"
+VERSIN="26.4"
 ASSETN="assets/$VERSIN"
 ORIGIN="$ASSETN/assets/minecraft/items/"
 DESTIN="assets/minecraft/items/"

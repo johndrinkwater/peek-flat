@@ -33,6 +33,12 @@
 				"directory": "overlay_pre_spear"
 			},
 			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 52 },
+				"min_format": 46,
+				"max_format": 52,
+				"directory": "overlay_old_eggs"
+			},
+			{
 				"formats": { "min_inclusive": 46, "max_inclusive": 55 },
 				"min_format": 46,
 				"max_format": 55,

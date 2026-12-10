@@ -786,7 +786,11 @@ done
 
 printf '\n\nBuilding shulkers:\n'
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_shulker_box.json shulker_box.json ; do
-build_regular_item $SRC
+REFERENCE="${SRC%.*}"
+# This is complicated because we rotate shulkers when in shelves
+jq -c ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: { type: \"minecraft:select\", property: \"minecraft:display_context\", cases: [ { when: \"on_shelf\", model: .model } ], fallback: .model } } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | .on_false.cases[0].model.transformation.right_rotation = [0.7,0,0,0.715] | .on_false.cases[0].model.transformation.translation = [ 0.5, 1.4995, 1.5 ] | {\"model\": . } " $SRC > $DESTIN$SRC
+build_generated_model $REFERENCE $SRC
+printf '%s ' "${SRC}"
 done
 
 # CHESTS

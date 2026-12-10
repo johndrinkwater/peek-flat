@@ -26,6 +26,10 @@ With | Without
 --- | ---
 ![](Screenshots/preview-with.png) | ![](Screenshots/preview-without.png)
 
+With | Without
+--- | ---
+![](Screenshots/shelves-with.png) | ![](Screenshots/shelves-without.png)
+
 Recently added new blocks:
 
 ![New blocks from 26.4, 26.3](Screenshots/example-26-ice.png)

@@ -27,6 +27,12 @@
 				"directory": "overlay_pre_shelves"
 			},
 			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 69 },
+				"min_format": 46,
+				"max_format": 69,
+				"directory": "overlay_pre_spear"
+			},
+			{
 				"formats": { "min_inclusive": 46, "max_inclusive": 55 },
 				"min_format": 46,
 				"max_format": 55,

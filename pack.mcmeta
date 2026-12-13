@@ -49,6 +49,36 @@
 				"min_format": 46,
 				"max_format": 75,
 				"directory": "overlay_old_skulls"
+			},
+			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 55 },
+				"min_format": 46,
+				"max_format": 55,
+				"directory": "overlay_before_55"
+			},
+			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 64 },
+				"min_format": 46,
+				"max_format": 64,
+				"directory": "overlay_before_64"
+			},
+			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 71 },
+				"min_format": 46,
+				"max_format": 71,
+				"directory": "overlay_before_71"
+			},
+			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 84 },
+				"min_format": 46,
+				"max_format": 84,
+				"directory": "overlay_before_84"
+			},
+			{
+				"formats": { "min_inclusive": 46, "max_inclusive": 99 },
+				"min_format": 46,
+				"max_format": 99,
+				"directory": "overlay_before_99"
 			}
 		]
 	}

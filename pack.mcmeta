@@ -15,8 +15,10 @@
 			{ "formats": { "min_inclusive": 46, "max_inclusive": 75 }, "min_format": 46, "max_format": 75, "directory": "overlay_old_skulls" },
 			{ "formats": { "min_inclusive": 55, "max_inclusive": 104 }, "min_format": 55, "max_format": 104, "directory": "overlay_55" },
 			{ "formats": { "min_inclusive": 63, "max_inclusive": 104 }, "min_format": 63, "max_format": 104, "directory": "overlay_63" },
+			{ "formats": { "min_inclusive": 64, "max_inclusive": 104 }, "min_format": 64, "max_format": 104, "directory": "overlay_64" },
 			{ "formats": { "min_inclusive": 69, "max_inclusive": 104 }, "min_format": 69, "max_format": 104, "directory": "overlay_69" },
 			{ "formats": { "min_inclusive": 75, "max_inclusive": 104 }, "min_format": 75, "max_format": 104, "directory": "overlay_75" },
+			{ "formats": { "min_inclusive": 84, "max_inclusive": 104 }, "min_format": 84, "max_format": 104, "directory": "overlay_84" },
 			{ "formats": { "min_inclusive": 88, "max_inclusive": 104 }, "min_format": 88, "max_format": 104, "directory": "overlay_88" },
 			{ "formats": { "min_inclusive": 97.1, "max_inclusive": 104 }, "min_format": 97.1, "max_format": 104, "directory": "overlay_97.1" },
 			{ "formats": { "min_inclusive": 104, "max_inclusive": 104 }, "min_format": 104, "max_format": 104, "directory": "overlay_104" }

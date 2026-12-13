@@ -140,10 +140,13 @@ VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/cinnabar/}" ] || [ "$MATERIAL" != "${MATERIAL/sulphur/}" ]; then
 	VERSION='overlay_88/'
 fi
-if [ "$MATERIAL" != "${MATERIAL/polished_calcite/}" ] || [ "$MATERIAL" != "${MATERIAL/calcite_pillar/}" ] || [ "$MATERIAL" != "${MATERIAL/snow_brick/}" ]; then
+if [ "$MATERIAL" != "${MATERIAL/polished_calcite/}" ] || [ "$MATERIAL" != "${MATERIAL/calcite_pillar/}" ]; then
 	VERSION='overlay_104/'
 fi
-if [ "$MATERIAL" != "${MATERIAL/packed_ice_brick/}" ] || [ "$MATERIAL" != "${MATERIAL/chiseled_packed_ice/}" ]; then
+if [ "$MATERIAL" != "${MATERIAL/chiseled_soulshale/}" ] || [ "$MATERIAL" != "${MATERIAL/snow_brick/}" ]; then
+	VERSION='overlay_104/'
+fi
+if [ "$MATERIAL" != "${MATERIAL/packed_ice_brick/}" ] || [ "$MATERIAL" != "${MATERIAL/chiseled_packed_ice/}" ] || [ "$MATERIAL" != "${MATERIAL/brittle_ice/}" ]; then
 	VERSION='overlay_104/'
 fi
 create_simple_item $SRC $VERSION
@@ -225,7 +228,8 @@ printf '\n\nBuilding waxed overlays:\n'
 for SRC in waxed_{,exposed_,oxidized_,weathered_}copper_chest.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true: { \"type\": \"minecraft:model\", \"model\": \"peek-flat:${REFERENCE}\" }, on_false: .model } | {\"model\": . } " $SRC > $DESTIN$SRC
+VERSION='overlay_69/'
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true: { \"type\": \"minecraft:model\", \"model\": \"peek-flat:${REFERENCE}\" }, on_false: .model } | {\"model\": . } " $SRC > $PROJET$VERSION$DESTPRE$SRC
 build_templated_model_with_overlay 'template_overlay' $MATERIAL 'waxed_overlay' $SRC
 printf '%s ' "${SRC}"
 done
@@ -558,7 +562,8 @@ done
 for SRC in waxed_{,exposed_,oxidized_,weathered_}lightning_rod.json ; do
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/waxed_//' )
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $DESTIN$SRC
+VERSION="overlay_69/"
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\":\"; \":waxed_\") | {\"model\": . } " $SRC > $PROJET$VERSION$DESTPRE$SRC
 build_templated_model 'template_waxed_lightning_rod' $MATERIAL $SRC
 printf '%s ' "${SRC}"
 done
@@ -701,12 +706,12 @@ done
 # bunch of flat 2d images
 
 printf '\n\nBuilding 2d items:\n'
-for SRC in allium.json amethyst_cluster.json anvil.json {,golden_}apple.json armor_stand.json {spectral_,}arrow.json {copper,golden,diamond,iron,stone,netherite,wooden}_axe.json azalea.json azure_bluet.json {clay_,ice_,slime_,snow}ball.json bamboo.json {creeper,mojang,field_masoned,skull,globe,piglin,guster,flower,flow,bordure_indented}_banner_pattern.json barrier.json {iron,copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_bars.json beacon.json {,cooked_}beef.json beetroot{,_soup}.json bell.json {glow,sweet}_berries.json blaze_powder.json blue_orchid.json {,nether_,resin_}brick.json brown_mushroom.json big_dripleaf.json {acacia,acacia_chest,birch,birch_chest,cherry,cherry_chest,dark_oak,dark_oak_chest,jungle,jungle_chest,mangrove,mangrove_chest,oak,oak_chest,pale_oak,pale_oak_chest,spruce,spruce_chest}_boat.json {bamboo,bamboo_chest}_raft.json {honey,experience,ominous,glass}_bottle.json bone{,_meal}.json {,enchanted_,knowledge_,writable_,written_}book.json bowl.json bread.json brewing_stand.json {,axolotl_,cod_,lava_,milk_,powder_snow_,pufferfish_,salmon_,tadpole_,tropical_fish_,water_}bucket.json cactus.json cactus_flower.json cake.json calibrated_sculk_sensor.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_candle.json candle.json {,soul_}campfire.json {,golden_}carrot.json cauldron.json {iron,copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_chain.json {,cooked_}chicken.json chipped_anvil.json popped_chorus_fruit.json chorus_{flower,fruit,plant}.json cobweb.json {,char}coal.json cocoa_beans.json comparator.json {,cooked_}cod.json cookie.json copper_torch.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral_fan.json cornflower.json crimson_fungus.json damaged_anvil.json {,golden_}dandelion.json daylight_detector.json dead_bush.json debug_stick.json diamond.json {acacia,bamboo,birch,cherry,copper,crimson,dark_oak,exposed_copper,iron,jungle,mangrove,oak,oxidized_copper,pale_oak,spruce,warped,weathered_copper}_door.json dragon_{breath,egg}.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_dye.json {,blue_,brown_,sniffer_,turtle_}egg.json emerald.json enchanting_table.json ender_{pearl,eye}.json end_crystal.json end_portal_frame.json {open,closed}_eyeblossom.json feather.json fermented_spider_eye.json {fire,wind}_charge.json firefly_bush.json firework_rocket.json flint{,_and_steel}.json flower_pot.json flowering_azalea.json frogspawn.json ghast_tear.json glowstone_dust.json glow_lichen.json {short_dry_,sea,tall_dry_}grass.json grindstone.json gunpowder.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,spruce,warped}_hanging_sign.json hanging_roots.json heart_of_the_sea.json {copper,golden,diamond,iron,stone,netherite,wooden}_hoe.json honeycomb.json hopper.json {,glow_}ink_sac.json ice_crystal.json icicle.json {copper,gold,iron,netherite}_ingot.json {glow_,}item_frame.json {,dried_}kelp.json ladder.json {,copper_,exposed_copper_,oxidized_copper_,weathered_copper_,soul_,waxed_copper_,waxed_exposed_copper_,waxed_oxidized_copper_,waxed_weathered_copper_}lantern.json lapis_lazuli.json large_amethyst_bud.json lead.json leaf_litter.json leather.json lectern.json lever.json lilac.json lily_of_the_valley.json {,exposed_,oxidized_,weathered_}lightning_rod.json magma_cream.json mangrove_propagule.json {filled_,}map.json medium_amethyst_bud.json {,glistering_}melon_slice.json {,chest_,command_block_,hopper_,tnt_,furnace_}minecart.json music_disc_{11,13,5,blocks,cat,chirp,creator,creator_music_box,far,lava_chicken,mall,mellohi,otherside,pigstep,precipice,relic,stal,strad,tears,wait,ward}.json disc_fragment_5.json {,cooked_}mutton.json name_tag.json nether_{sprouts,star,wart}.json netherite_scrap.json {copper,gold,iron}_nugget.json oxeye_daisy.json painting.json pale_hanging_moss.json paper.json peony.json phantom_membrane.json {copper,golden,diamond,iron,stone,netherite,wooden}_pickaxe.json pink_petals.json pitcher_{plant,pod}.json pointed_dripstone.json poppy.json {,baked_,poisonous_}potato.json {angler,miner,danger,archer,heartbreak,explorer,plenty,brewer,skull,prize,mourner,shelter,scrape,flow,howl,arms_up,burn,blade,sheaf,snort,friend,heart,guster}_pottery_sherd.json {,cooked_}porkchop.json prismarine_{crystals,shard}.json pufferfish.json pumpkin_pie.json quartz.json {,detector_,activator_,powered_}rail.json {,cooked_}rabbit.json rabbit_{foot,hide}.json raw_{copper,gold,iron}.json red_mushroom.json redstone{,_torch}.json repeater.json resin_clump.json {blaze,breeze,end}_rod.json {carrot,warped_fungus}_on_a_stick.json {crimson,warped}_roots.json rose_bush.json rotten_flesh.json {,cooked_}salmon.json saddle.json {acacia,birch,cherry,dark_oak,jungle,oak,pale_oak,spruce}_sapling.json scaffolding.json sculk_sensor.json sculk_shrieker.json sculk_vein.json {armadillo,turtle}_scute.json sea_pickle.json {beetroot,melon,pumpkin,torchflower,wheat}_seeds.json {amethyst,echo}_shard.json {nautilus,shulker}_shell.json {copper,golden,diamond,iron,stone,netherite,wooden}_shovel.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,spruce,warped}_sign.json small_amethyst_bud.json small_dripleaf.json soul_torch.json spawner.json spider_eye.json spore_blossom.json {rabbit,mushroom,suspicious}_stew.json stick.json stonecutter.json string.json structure_void.json sugar{,_cane}.json sunflower.json {copper,golden,diamond,iron,stone,netherite,wooden}_sword.json target.json netherite_upgrade_smithing_template.json {bolt,coast,dune,eye,flow,host,raiser,rib,sentry,shaper,silence,snout,spire,tide,vex,ward,wayfinder,wild}_armor_trim_smithing_template.json test_instance_block.json torch.json torchflower.json totem_of_undying.json {ominous_,}trial_key.json tripwire_hook.json tropical_fish.json {orange,pink,red,white}_tulip.json {twisting,weeping}_vines.json warped_fungus.json wheat.json wither_rose.json wildflowers.json ; do
+for SRC in allium.json amethyst_cluster.json anvil.json {,golden_}apple.json armor_stand.json {spectral_,}arrow.json {golden,diamond,iron,stone,netherite,wooden}_axe.json azalea.json azure_bluet.json {clay_,slime_,snow}ball.json bamboo.json {creeper,mojang,field_masoned,skull,globe,piglin,guster,flower,flow,bordure_indented}_banner_pattern.json barrier.json iron_bars.json beacon.json {,cooked_}beef.json beetroot{,_soup}.json bell.json {glow,sweet}_berries.json blaze_powder.json blue_orchid.json {,nether_,resin_}brick.json brown_mushroom.json big_dripleaf.json {acacia,acacia_chest,birch,birch_chest,cherry,cherry_chest,dark_oak,dark_oak_chest,jungle,jungle_chest,mangrove,mangrove_chest,oak,oak_chest,pale_oak,pale_oak_chest,spruce,spruce_chest}_boat.json {bamboo,bamboo_chest}_raft.json {honey,experience,ominous,glass}_bottle.json bone{,_meal}.json {,enchanted_,knowledge_,writable_,written_}book.json bowl.json bread.json brewing_stand.json {,axolotl_,cod_,lava_,milk_,powder_snow_,pufferfish_,salmon_,tadpole_,tropical_fish_,water_}bucket.json cactus.json cake.json calibrated_sculk_sensor.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_candle.json candle.json {,soul_}campfire.json {,golden_}carrot.json cauldron.json {,cooked_}chicken.json chipped_anvil.json popped_chorus_fruit.json chorus_{flower,fruit,plant}.json cobweb.json {,char}coal.json cocoa_beans.json comparator.json {,cooked_}cod.json cookie.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral.json {brain,bubble,dead_brain,dead_bubble,dead_fire,dead_horn,dead_tube,fire,horn,tube}_coral_fan.json cornflower.json crimson_fungus.json damaged_anvil.json dandelion.json daylight_detector.json dead_bush.json debug_stick.json diamond.json {acacia,bamboo,birch,cherry,copper,crimson,dark_oak,exposed_copper,iron,jungle,mangrove,oak,oxidized_copper,pale_oak,spruce,warped,weathered_copper}_door.json dragon_{breath,egg}.json {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_dye.json {,sniffer_,turtle_}egg.json emerald.json enchanting_table.json ender_{pearl,eye}.json end_crystal.json end_portal_frame.json {open,closed}_eyeblossom.json feather.json fermented_spider_eye.json {fire,wind}_charge.json firework_rocket.json flint{,_and_steel}.json flower_pot.json flowering_azalea.json frogspawn.json ghast_tear.json glowstone_dust.json glow_lichen.json grindstone.json gunpowder.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,spruce,warped}_hanging_sign.json hanging_roots.json heart_of_the_sea.json {golden,diamond,iron,stone,netherite,wooden}_hoe.json honeycomb.json hopper.json {,glow_}ink_sac.json {copper,gold,iron,netherite}_ingot.json {glow_,}item_frame.json {,dried_}kelp.json ladder.json {,soul_}lantern.json lapis_lazuli.json large_amethyst_bud.json lead.json leather.json lectern.json lever.json lilac.json lily_of_the_valley.json lightning_rod.json magma_cream.json mangrove_propagule.json {filled_,}map.json medium_amethyst_bud.json {,glistering_}melon_slice.json {,chest_,command_block_,hopper_,tnt_,furnace_}minecart.json music_disc_{11,13,5,blocks,cat,chirp,creator,creator_music_box,far,mall,mellohi,otherside,pigstep,precipice,relic,stal,strad,wait,ward}.json disc_fragment_5.json {,cooked_}mutton.json name_tag.json nether_{sprouts,star,wart}.json netherite_scrap.json {gold,iron}_nugget.json oxeye_daisy.json painting.json pale_hanging_moss.json paper.json peony.json phantom_membrane.json {golden,diamond,iron,stone,netherite,wooden}_pickaxe.json pink_petals.json pitcher_{plant,pod}.json pointed_dripstone.json poppy.json {,baked_,poisonous_}potato.json {angler,miner,danger,archer,heartbreak,explorer,plenty,brewer,skull,prize,mourner,shelter,scrape,flow,howl,arms_up,burn,blade,sheaf,snort,friend,heart,guster}_pottery_sherd.json {,cooked_}porkchop.json prismarine_{crystals,shard}.json pufferfish.json pumpkin_pie.json quartz.json {,detector_,activator_,powered_}rail.json {,cooked_}rabbit.json rabbit_{foot,hide}.json raw_{copper,gold,iron}.json red_mushroom.json redstone{,_torch}.json repeater.json resin_clump.json {blaze,breeze,end}_rod.json {carrot,warped_fungus}_on_a_stick.json {crimson,warped}_roots.json rose_bush.json rotten_flesh.json {,cooked_}salmon.json saddle.json {acacia,birch,cherry,dark_oak,jungle,oak,pale_oak,spruce}_sapling.json scaffolding.json sculk_sensor.json sculk_shrieker.json sculk_vein.json {armadillo,turtle}_scute.json sea{grass,_pickle}.json {beetroot,melon,pumpkin,torchflower,wheat}_seeds.json {amethyst,echo}_shard.json {nautilus,shulker}_shell.json {golden,diamond,iron,stone,netherite,wooden}_shovel.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,spruce,warped}_sign.json small_amethyst_bud.json small_dripleaf.json soul_torch.json spawner.json spider_eye.json spore_blossom.json {rabbit,mushroom,suspicious}_stew.json stick.json stonecutter.json string.json structure_void.json sugar{,_cane}.json sunflower.json {golden,diamond,iron,stone,netherite,wooden}_sword.json target.json netherite_upgrade_smithing_template.json {bolt,coast,dune,eye,flow,host,raiser,rib,sentry,shaper,silence,snout,spire,tide,vex,ward,wayfinder,wild}_armor_trim_smithing_template.json torch.json torchflower.json totem_of_undying.json {ominous_,}trial_key.json tripwire_hook.json tropical_fish.json {orange,pink,red,white}_tulip.json {twisting,weeping}_vines.json warped_fungus.json wheat.json wither_rose.json ; do
 build_regular_item $SRC
 done
 
 # 26.4
-for SRC in music_disc_flurry.json ; do
+for SRC in music_disc_flurry.json icicle.json ice_ball.json ice_crystal.json ; do
 build_regular_item $SRC 'overlay_104/'
 done
 
@@ -736,6 +741,11 @@ for SRC in music_disc_bounce.json ; do
 build_regular_item $SRC 'overlay_88/'
 done
 
+# 26.1 84
+for SRC in golden_dandelion.json ; do
+build_regular_item $SRC 'overlay_84/'
+done
+
 # 1.21.11 75
 # 25w41a camel husk, parched
 for SRC in {camel_husk,parched}_spawn_egg.json ; do
@@ -748,18 +758,26 @@ build_regular_item $SRC 'overlay_75/'
 done
 
 # 1.21.9 69
-# 25w31a shelves, copper golem egg
-for SRC in copper_golem_spawn_egg.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,spruce,warped}_shelf.json ; do
+# 25w31a shelves, copper stuffs
+for SRC in copper_golem_spawn_egg.json copper_{axe,hoe,pickaxe,shovel,sword}.json copper_torch.json copper_nugget.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,spruce,warped}_shelf.json {copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_bars.json {copper_,exposed_copper_,oxidized_copper_,weathered_copper_,waxed_copper_,waxed_exposed_copper_,waxed_oxidized_copper_,waxed_weathered_copper_}lantern.json {exposed_,oxidized_,weathered_}lightning_rod.json {iron,copper,exposed_copper,oxidized_copper,weathered_copper,waxed_copper,waxed_exposed_copper,waxed_oxidized_copper,waxed_weathered_copper}_chain.json test_instance_block.json ; do
 build_regular_item $SRC 'overlay_69/'
+done
+
+# 1.21.7 64
+for SRC in music_disc_lava_chicken.json ; do
+build_regular_item $SRC 'overlay_64/'
 done
 
 # 1.21.6 63
 # 25w15a added dried ghast, harnesses, happy ghast
-for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_harness.json happy_ghast_spawn_egg.json ; do
+for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_harness.json music_disc_tears.json happy_ghast_spawn_egg.json ; do
 build_regular_item $SRC 'overlay_63/'
 done
 
 # 1.21.5 55
+for SRC in cactus_flower.json {blue_,brown_}egg.json firefly_bush.json {short_dry_,tall_dry_}grass.json leaf_litter.json wildflowers.json ; do
+build_regular_item $SRC 'overlay_55/'
+done
 
 # 1.21.4 46
 
@@ -771,6 +789,9 @@ BASE=$( echo $MATERIAL | sed 's/enchanted_//' )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/sulphur/}" ]; then
 	VERSION='overlay_88/'
+fi
+if [ "$MATERIAL" != "${MATERIAL/bush/}" ]; then
+	VERSION='overlay_55/'
 fi
 build_awkward_item $SRC $MATERIAL $BASE $VERSION
 done
@@ -798,8 +819,11 @@ MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 VERSION=""
-if [ "$MATERIAL" != "${MATERIAL/spear/}" ]; then
+if [ "$MATERIAL" != "${MATERIAL/spear/}" ] || [ "$MATERIAL" != "${MATERIAL/nautilus/}" ] || [ "$MATERIAL" != "${MATERIAL/netherite_horse/}" ]; then
 	VERSION='overlay_75/'
+fi
+if [ "$MATERIAL" != "${MATERIAL/copper_horse/}" ]; then
+	VERSION='overlay_69/'
 fi
 build_just_item $SRC $VERSION
 build_generated_model $BASE $MODEL
@@ -813,7 +837,8 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
-jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.cases[0].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[1].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[2].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[2].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.fallback.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $DESTIN$SRC
+VERSION='overlay_55/'
+jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.cases[0].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[1].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[2].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.cases[2].model.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.fallback.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | {\"model\": . } " $SRC > $PROJET$VERSION$DESTPRE$SRC
 build_generated_model $BASE"_accept" $BASE"_accept.json"
 build_generated_model $BASE"_log" $BASE"_log.json"
 build_generated_model $BASE"_fail" $BASE"_fail.json"
@@ -966,7 +991,11 @@ done
 
 printf '\n\nBuilding chests:\n'
 for SRC in chest.json decorated_pot.json ender_chest.json trapped_chest.json {,exposed_,oxidized_,weathered_}copper_chest.json ; do
-build_regular_item $SRC
+VERSION=""
+if [ "$SRC" != "${SRC/copper/}" ]; then
+	VERSION='overlay_69/'
+fi
+build_regular_item $SRC $VERSION
 done
 
 printf '\n\nBuilding chests:\n'

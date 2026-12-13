@@ -51,10 +51,10 @@
 				"directory": "overlay_old_skulls"
 			},
 			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 55 },
-				"min_format": 46,
-				"max_format": 55,
-				"directory": "overlay_before_55"
+				"formats": { "min_inclusive": 56, "max_inclusive": 104 },
+				"min_format": 56,
+				"max_format": 104,
+				"directory": "overlay_after_and_56"
 			},
 			{
 				"formats": { "min_inclusive": 46, "max_inclusive": 64 },

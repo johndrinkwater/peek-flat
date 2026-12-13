@@ -41,7 +41,7 @@ build_generated_model() {
 mark_item_as_optional() {
 	local SRC=$1		# mc-item-name.json
 	local CONDITION=$2	# eg !wearableTextures
-	local VERSION=${3:-""}	# if provided, push diversion item into overlay eg overlay_56/
+	local VERSION=${3:-""}	# if provided, push diversion item into overlay eg overlay_63/
 	jq -n "{ \"condition\": \"${CONDITION}\" }" > $PROJET$VERSION$DESTPRE$SRC".rpo"
 }
 
@@ -59,7 +59,7 @@ build_just_item() {
 	[ -f "$1" ] || break # probably want to provide useful info rather than skipping
 	local SRC=$1		# mc-item-name.json
 	local REFERENCE="${SRC%.*}"
-	local VERSION=${2:-""}	# if provided, push diversion item into overlay eg overlay_56/
+	local VERSION=${2:-""}	# if provided, push diversion item into overlay eg overlay_63/
 	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : {}, on_false: .model } | .on_true.type = \"minecraft:model\" | .on_true.model = \"peek-flat:${REFERENCE}\" | {\"model\": . } " $SRC > $PROJET$VERSION$DESTPRE$SRC
 }
 
@@ -80,7 +80,7 @@ build_awkward_item() {
 	local SRC=$1		# mc-item-name.json
 	local MATERIAL=$2	# our name for the item (armour, sulphur)
 	local BASE=$3		# if item is using a stand-in material
-	local VERSION=${4:-""}	# if provided, push diversion item into overlay eg overlay_56/
+	local VERSION=${4:-""}	# if provided, push diversion item into overlay eg overlay_63/
 	local MODEL="${MATERIAL}.json"
 	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model = \"peek-flat:${MATERIAL}\" | {\"model\": . } " $SRC > $PROJET$VERSION$DESTPRE$SRC
 	build_generated_model $BASE $MODEL
@@ -91,7 +91,7 @@ build_awkward_item() {
 create_simple_item() {
 	[ -f "$1" ] || break
 	local SRC=$1		# mc-item-name.json
-	local VERSION=${2:-""}	# if provided, push diversion item into overlay eg overlay_56/
+	local VERSION=${2:-""}	# if provided, push diversion item into overlay eg overlay_63/
 	jq ". | { type: \"minecraft:condition\", property: \"peek:shulker_item\", on_true : .model, on_false: .model } | .on_true.model |= sub(\"minecraft:block/\"; \"peek-flat:\") | .on_true.model |= sub(\"_inventory\"; \"\") | .on_true.model |= sub(\"_0\"; \"\") | {\"model\": . } " $SRC > $PROJET$VERSION$DESTPRE$SRC
 }
 
@@ -138,7 +138,7 @@ if [ "$MATERIAL" == "snow_block" ]; then
 fi
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/cinnabar/}" ] || [ "$MATERIAL" != "${MATERIAL/sulphur/}" ]; then
-	VERSION='overlay_85/'
+	VERSION='overlay_88/'
 fi
 if [ "$MATERIAL" != "${MATERIAL/polished_calcite/}" ] || [ "$MATERIAL" != "${MATERIAL/calcite_pillar/}" ] || [ "$MATERIAL" != "${MATERIAL/snow_brick/}" ]; then
 	VERSION='overlay_104/'
@@ -261,7 +261,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template' $MATERIAL $SRC
@@ -277,7 +277,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template' $MATERIAL $SRC
@@ -293,7 +293,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_tinted' $MATERIAL $SRC
@@ -309,7 +309,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template' $MATERIAL $SRC
@@ -329,7 +329,7 @@ if [ "$MATERIAL" == "nether_brick_planks" ]; then
 fi
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_fence' $MATERIAL $SRC
@@ -343,7 +343,7 @@ printf '\n\nBuilding fence gates:\n'
 for SRC in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_fence_gate.json ; do
 VERSION=""
 if [ "$SRC" != "${SRC/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 build_regular_item $SRC $VERSION
 done
@@ -359,7 +359,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_wall//' | sed 's/sulfur/sulphur/' | sed 's/brick/bricks/' )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/cinnabar/}" ] || [ "$MATERIAL" != "${MATERIAL/sulphur/}" ]; then
-	VERSION='overlay_85/'
+	VERSION='overlay_88/'
 fi
 if [ "$MATERIAL" != "${MATERIAL/calcite/}" ] || [ "$MATERIAL" != "${MATERIAL/packed_ice/}" ] || [ "$MATERIAL" != "${MATERIAL/snow_brick/}" ]; then
 	VERSION='overlay_104/'
@@ -388,7 +388,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' | sed 's/sulfur/sulphur/' | sed 's/brick/bricks/' )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/cinnabar/}" ] || [ "$MATERIAL" != "${MATERIAL/sulphur/}" ]; then
-	VERSION='overlay_85/'
+	VERSION='overlay_88/'
 fi
 if [ "$MATERIAL" != "${MATERIAL/calcite/}" ] || [ "$MATERIAL" != "${MATERIAL/packed_ice/}" ] || [ "$MATERIAL" != "${MATERIAL/snow_brick/}" ]; then
 	VERSION='overlay_104/'
@@ -404,7 +404,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' | sed 's/$/_planks/' )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_slab' $MATERIAL $SRC
@@ -416,11 +416,8 @@ for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_slab//' )
 VERSION=""
-if [ "$MATERIAL" != "${MATERIAL/concrete/}" ]; then
-	VERSION='overlay_95/'
-fi
-if [ "$MATERIAL" != "${MATERIAL/wool/}" ]; then
-	VERSION='overlay_89/'
+if [ "$MATERIAL" != "${MATERIAL/concrete/}" ] || [ "$MATERIAL" != "${MATERIAL/wool/}" ]; then
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_slab' $MATERIAL $SRC
@@ -466,7 +463,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/sulfur/sulphur/' | sed 's/brick/bricks/' )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/cinnabar/}" ] || [ "$MATERIAL" != "${MATERIAL/sulphur/}" ]; then
-	VERSION='overlay_85/'
+	VERSION='overlay_88/'
 fi
 if [ "$MATERIAL" != "${MATERIAL/calcite/}" ] || [ "$MATERIAL" != "${MATERIAL/packed_ice/}" ] || [ "$MATERIAL" != "${MATERIAL/snow_brick/}" ]; then
 	VERSION='overlay_104/'
@@ -482,7 +479,7 @@ REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' | sed 's/$/_planks/' )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_stairs' $MATERIAL $SRC
@@ -494,11 +491,8 @@ for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,
 REFERENCE="${SRC%.*}"
 MATERIAL=$( echo $REFERENCE | sed 's/_stairs//' )
 VERSION=""
-if [ "$MATERIAL" != "${MATERIAL/concrete/}" ]; then
-	VERSION='overlay_95/'
-fi
-if [ "$MATERIAL" != "${MATERIAL/wool/}" ]; then
-	VERSION='overlay_89/'
+if [ "$MATERIAL" != "${MATERIAL/concrete/}" ] || [ "$MATERIAL" != "${MATERIAL/wool/}" ]; then
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_stairs' $MATERIAL $SRC
@@ -536,7 +530,7 @@ printf '\n\nBuilding trapdoors:\n'
 for SRC in {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,poplar,spruce,warped}_trapdoor.json iron_trapdoor.json {,exposed_,oxidized_,weathered_}copper_trapdoor.json ; do
 VERSION=""
 if [ "$SRC" != "${SRC/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 build_regular_item $SRC $VERSION
 done
@@ -590,7 +584,7 @@ if [ "$MATERIAL" == "polished_blackstone_planks" ]; then
 fi
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_rug' $MATERIAL $SRC
@@ -613,7 +607,7 @@ if [ "$MATERIAL" == "polished_blackstone_planks" ]; then
 fi
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/poplar/}" ]; then
-	VERSION='overlay_89/'
+	VERSION='overlay_97.1/'
 fi
 create_simple_item $SRC $VERSION
 build_templated_model 'template_button' $MATERIAL $SRC
@@ -711,36 +705,30 @@ for SRC in allium.json amethyst_cluster.json anvil.json {,golden_}apple.json arm
 build_regular_item $SRC
 done
 
-# 26.4 ’cause I cba to make more specific dirs
-# TODO put snaps into higher versions
+# 26.4
 for SRC in music_disc_flurry.json ; do
 build_regular_item $SRC 'overlay_104/'
 done
 
 # 26.4snap3 frostbite
-# TODO move to 104
 for SRC in frostbite_spawn_egg.json ; do
-build_regular_item $SRC 'overlay_100/'
+build_regular_item $SRC 'overlay_104/'
 done
 
 # 26.3 97.1
-
 # 26.3snap7 added explorer maps
-# TODO move to 97.1
 for SRC in {swamp_hut_,plains_village_,buried_treasure_,taiga_village_,ocean_monument_,abandoned_camp_,buried_mineshaft_,woodland_mansion_,warm_ocean_ruins_,desert_pyramid_,jungle_pyramid_,buried_trial_chambers_,savanna_village_,buried_ancient_city_,desert_village_,snowy_village_}map.json ; do
-build_regular_item $SRC 'overlay_95/'
+build_regular_item $SRC 'overlay_97.1/'
 done
 
 # 26.3snap3 added strawbeds, cushions
-# TODO move to 97.1
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_cushion.json straw_bed.json ; do
-build_regular_item $SRC 'overlay_91/'
+build_regular_item $SRC 'overlay_97.1/'
 done
 
 # 26.3snap1 poplar
-# TODO move to 97.1
 for SRC in {poplar,poplar_chest}_boat.json poplar_door.json poplar_hanging_sign.json poplar_sapling.json poplar_shelf.json poplar_sign.json red_shrub.json shelf_mushroom.json ; do
-build_regular_item $SRC 'overlay_89/'
+build_regular_item $SRC 'overlay_97.1/'
 done
 
 # 26.2 88
@@ -749,34 +737,31 @@ build_regular_item $SRC 'overlay_88/'
 done
 
 # 1.21.11 75
-
 # 25w41a camel husk, parched
-# TODO move to 75
 for SRC in {camel_husk,parched}_spawn_egg.json ; do
-build_regular_item $SRC 'overlay_72/'
+build_regular_item $SRC 'overlay_75/'
 done
 
 # 25w41a nauty eggs, spear with tools below, nauty armour
-# TODO move to 75
 for SRC in {zombie_,}nautilus_spawn_egg.json ; do
-build_regular_item $SRC 'overlay_70/'
+build_regular_item $SRC 'overlay_75/'
 done
 
 # 1.21.9 69
-
 # 25w31a shelves, copper golem egg
-# TODO move to 69
 for SRC in copper_golem_spawn_egg.json {acacia,bamboo,birch,cherry,crimson,dark_oak,jungle,mangrove,oak,pale_oak,spruce,warped}_shelf.json ; do
-build_regular_item $SRC 'overlay_65/'
+build_regular_item $SRC 'overlay_69/'
 done
 
 # 1.21.6 63
-
 # 25w15a added dried ghast, harnesses, happy ghast
-# TODO move to 63
 for SRC in {black,blue,brown,cyan,gray,green,light_blue,light_gray,lime,magenta,orange,pink,purple,red,white,yellow}_harness.json happy_ghast_spawn_egg.json ; do
-build_regular_item $SRC 'overlay_56/'
+build_regular_item $SRC 'overlay_63/'
 done
+
+# 1.21.5 55
+
+# 1.21.4 46
 
 # For items that require tints, or our en_GB naming, or a base texture (apples)
 for SRC in bush.json enchanted_golden_apple.json {,large_}fern.json firework_star.json {tall_,short_}grass.json lily_pad.json sulfur_cube_bucket.json sulfur_spike.json vine.json ; do
@@ -785,7 +770,7 @@ MATERIAL=$( echo $REFERENCE | sed 's/sulfur/sulphur/' )
 BASE=$( echo $MATERIAL | sed 's/enchanted_//' )
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/sulphur/}" ]; then
-	VERSION='overlay_85/'
+	VERSION='overlay_88/'
 fi
 build_awkward_item $SRC $MATERIAL $BASE $VERSION
 done
@@ -798,7 +783,7 @@ BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/copper/}" ]; then
-	VERSION='overlay_65/'
+	VERSION='overlay_69/'
 fi
 build_just_item $SRC $VERSION
 build_generated_model $BASE $MODEL
@@ -814,7 +799,7 @@ BASE=$( echo $MATERIAL )
 MODEL="${MATERIAL}.json"
 VERSION=""
 if [ "$MATERIAL" != "${MATERIAL/spear/}" ]; then
-	VERSION='overlay_70/'
+	VERSION='overlay_75/'
 fi
 build_just_item $SRC $VERSION
 build_generated_model $BASE $MODEL
@@ -1000,12 +985,12 @@ done
 
 printf '\n\nBuilding spawn eggs:\n'
 for SRC in {allay,armadillo,axolotl,bat,bee,blaze,bogged,breeze,camel,cat,cave_spider,chicken,cod,cow,creaking,creeper,dolphin,donkey,drowned,elder_guardian,ender_dragon,enderman,endermite,evoker,fox,frog,ghast,glow_squid,goat,guardian,hoglin,horse,husk,iron_golem,llama,magma_cube,mooshroom,mule,ocelot,panda,parrot,phantom,piglin_brute,piglin,pig,pillager,polar_bear,pufferfish,rabbit,ravager,salmon,sheep,shulker,silverfish,skeleton_horse,skeleton,slime,sniffer,snow_golem,spider,squid,stray,strider,tadpole,trader_llama,tropical_fish,turtle,vex,villager,vindicator,wandering_trader,warden,witch,wither_skeleton,wither,wolf,zoglin,zombie_horse,zombie,zombie_villager,zombified_piglin}_spawn_egg.json ; do
-build_regular_item $SRC 'overlay_53/'
+build_regular_item $SRC 'overlay_55/'
 done
 
 SRC="sulfur_cube_spawn_egg.json"
 MATERIAL="sulphur_cube_spawn_egg"
-build_awkward_item $SRC $MATERIAL $MATERIAL 'overlay_85/'
+build_awkward_item $SRC $MATERIAL $MATERIAL 'overlay_88/'
 
 # BED
 # --------

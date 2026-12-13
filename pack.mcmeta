@@ -8,78 +8,18 @@
 	},
 	"overlays":{
 		"entries": [
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 75 },
-				"min_format": 46,
-				"max_format": 75,
-				"directory": "overlay_old_beds"
-			},
-			{
-				"formats": { "min_inclusive": 76, "max_inclusive": 85 },
-				"min_format": 76,
-				"max_format": 85,
-				"directory": "overlay_parted_beds"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 65.1 },
-				"min_format": 46,
-				"max_format": 65.1,
-				"directory": "overlay_pre_shelves"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 69 },
-				"min_format": 46,
-				"max_format": 69,
-				"directory": "overlay_pre_spear"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 52 },
-				"min_format": 46,
-				"max_format": 52,
-				"directory": "overlay_old_eggs"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 55 },
-				"min_format": 46,
-				"max_format": 55,
-				"directory": "overlay_old_player_head"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 75 },
-				"min_format": 46,
-				"max_format": 75,
-				"directory": "overlay_old_skulls"
-			},
-			{
-				"formats": { "min_inclusive": 56, "max_inclusive": 104 },
-				"min_format": 56,
-				"max_format": 104,
-				"directory": "overlay_after_and_56"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 64 },
-				"min_format": 46,
-				"max_format": 64,
-				"directory": "overlay_before_64"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 71 },
-				"min_format": 46,
-				"max_format": 71,
-				"directory": "overlay_before_71"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 84 },
-				"min_format": 46,
-				"max_format": 84,
-				"directory": "overlay_before_84"
-			},
-			{
-				"formats": { "min_inclusive": 46, "max_inclusive": 99 },
-				"min_format": 46,
-				"max_format": 99,
-				"directory": "overlay_before_99"
-			}
+			{ "formats": { "min_inclusive": 46, "max_inclusive": 75 }, "min_format": 46, "max_format": 75, "directory": "overlay_old_beds" },
+			{ "formats": { "min_inclusive": 76, "max_inclusive": 85 }, "min_format": 76, "max_format": 85, "directory": "overlay_parted_beds" },
+			{ "formats": { "min_inclusive": 46, "max_inclusive": 65.1 }, "min_format": 46, "max_format": 65.1, "directory": "overlay_pre_shelves" },
+			{ "formats": { "min_inclusive": 46, "max_inclusive": 55 }, "min_format": 46, "max_format": 55, "directory": "overlay_old_player_head" },
+			{ "formats": { "min_inclusive": 46, "max_inclusive": 75 }, "min_format": 46, "max_format": 75, "directory": "overlay_old_skulls" },
+			{ "formats": { "min_inclusive": 55, "max_inclusive": 104 }, "min_format": 55, "max_format": 104, "directory": "overlay_55" },
+			{ "formats": { "min_inclusive": 63, "max_inclusive": 104 }, "min_format": 63, "max_format": 104, "directory": "overlay_63" },
+			{ "formats": { "min_inclusive": 69, "max_inclusive": 104 }, "min_format": 69, "max_format": 104, "directory": "overlay_69" },
+			{ "formats": { "min_inclusive": 75, "max_inclusive": 104 }, "min_format": 75, "max_format": 104, "directory": "overlay_75" },
+			{ "formats": { "min_inclusive": 88, "max_inclusive": 104 }, "min_format": 88, "max_format": 104, "directory": "overlay_88" },
+			{ "formats": { "min_inclusive": 97.1, "max_inclusive": 104 }, "min_format": 97.1, "max_format": 104, "directory": "overlay_97.1" },
+			{ "formats": { "min_inclusive": 104, "max_inclusive": 104 }, "min_format": 104, "max_format": 104, "directory": "overlay_104" }
 		]
 	}
 }
